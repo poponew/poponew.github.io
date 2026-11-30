@@ -310,7 +310,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 const idxName = getIndex(['姓名', 'customer_name', '訂購人']);
                 const idxPhone = getIndex(['電話', 'customer_phone', '手機']);
                 const idxEmail = getIndex(['email', '信箱']);
-                const idxAddress = getIndex(['地址', 'customer_address', '收件地址']);
+                const idxAddress = getIndex(['地址', '取貨門市', 'customer_address', '收件地址', '門市']);
                 const idxPayment = getIndex(['付款方式', 'payment_method']);
                 const idxLastFive = getIndex(['後五碼', 'account_last_five', '末五碼']);
                 const idxDetails = getIndex(['明細', 'order_details', '品項']);
@@ -361,7 +361,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                         customerNote: idxNote !== -1 ? (row[idxNote] || '') : '',
                         
                         // 只有當儲存格真正留白時才套用預設值
-                        payStatus: payStat !== '' ? payStat : (payMethod.includes('貨到付款') ? '貨到付款' : '待核款'),
+                        payStatus: (payStat !== '' ? payStat : ((/貨到付款|取貨付款/.test(payMethod)) ? '取貨付款' : '待核款')).replace(/貨到付款/g, '取貨付款'),
                         orderStatus: orderStat !== '' ? orderStat : '訂單處理中',
                         
                         shipDate: idxShipDate !== -1 ? (row[idxShipDate] || '') : '',
@@ -443,7 +443,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                                 <div class="grid grid-cols-2 gap-2 text-xs border-t border-stone-100 pt-3">
                                     <div>
                                         <span class="text-stone-400">付款方式：</span>
-                                        <span class="font-medium text-stone-700">${order.paymentMethod} ${order.lastFive ? '(' + order.lastFive + ')' : ''}</span>
+                                        <span class="font-medium text-stone-700">${String(order.paymentMethod || '').replace(/貨到付款/g, '取貨付款')} ${order.lastFive ? '(' + String(order.lastFive).replace(/貨到付款/g, '取貨付款') + ')' : ''}</span>
                                     </div>
                                     <div>
                                         <span class="text-stone-400">訂單總額：</span>

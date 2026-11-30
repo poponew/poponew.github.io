@@ -1,27 +1,70 @@
 window.shopSettings = {
-    "shippingFee": 120,
+    "shippingFee": 75,
     "freeShipping": 888,
     "shippingTiers": [
         {
             "min": 0,
-            "fee": 120
+            "fee": 75
         },
         {
             "min": 499,
-            "fee": 80
+            "fee": 50
         },
         {
             "min": 888,
             "fee": 0
         }
     ],
+    "shippingBrands": {
+        "familymart": {
+            "id": "familymart",
+            "name": "全家",
+            "label": "全家冷凍店取",
+            "maxGoods": 0,
+            "tiers": [
+                {
+                    "min": 0,
+                    "fee": 75
+                },
+                {
+                    "min": 499,
+                    "fee": 50
+                },
+                {
+                    "min": 888,
+                    "fee": 0
+                }
+            ]
+        },
+        "seveneleven": {
+            "id": "seveneleven",
+            "name": "7-11",
+            "label": "7-11冷凍店取",
+            "maxGoods": 2000,
+            "tiers": [
+                {
+                    "min": 0,
+                    "fee": 95
+                },
+                {
+                    "min": 499,
+                    "fee": 65
+                },
+                {
+                    "min": 888,
+                    "fee": 0
+                }
+            ]
+        }
+    },
+    "sevenMax": 2000,
     "minOrder": 299,
     "codLimit": 2000,
     "bulkOrder": 5000,
     "discountFold": 10,
     "discountStart": "",
     "discountEnd": "",
-    "ordersPaused": true,
+    "ordersPaused": false,
     "ordersPausedNote": "手工甜點趕製中 (｡ŏ_ŏ)，並新增付款及運送方式。目前暫停接單。已下單不受影響。恢復下單時會在官方 LINE 推播唷~",
     "newAutoPin": false,
     "footerLinks": [
@@ -46,52 +89,168 @@ window.shopSettings = {
     ]
 };
 (function () {
-    function shopTierList() {
-        var s = window.shopSettings || {};
-        var raw = Array.isArray(s.shippingTiers) ? s.shippingTiers : [];
+    var SHOP_BRAND_ORDER = ["familymart", "seveneleven"];
+    function shopNormalizeTiers(raw) {
         var rows = [];
-        raw.forEach(function (row) {
+        (Array.isArray(raw) ? raw : []).forEach(function (row) {
             var min = parseInt(row && row.min, 10);
             var fee = parseInt(row && row.fee, 10);
             if (!isFinite(min) || min < 0 || !isFinite(fee) || fee < 0) return;
             rows.push({ min: min, fee: fee });
         });
-        if (!rows.length) {
-            var fee = parseInt(s.shippingFee, 10);
-            if (!isFinite(fee) || fee < 0) fee = 120;
-            var free = parseInt(s.freeShipping, 10);
-            if (!isFinite(free) || free < 0) free = 888;
-            rows = [{ min: 0, fee: fee }, { min: 499, fee: 80 }, { min: free, fee: 0 }];
-        }
         var map = {};
         rows.forEach(function (row) { map[row.min] = row; });
         return Object.keys(map).map(function (key) { return map[key]; }).sort(function (a, b) { return a.min - b.min; });
     }
-    window.shopShippingTiers = function () { return shopTierList(); };
-    window.shopShippingQuote = function (subtotal) {
+    function shopDefaultBrandTiers(id) {
+        if (id === "seveneleven") return [{ min: 0, fee: 95 }, { min: 499, fee: 65 }, { min: 888, fee: 0 }];
+        return [{ min: 0, fee: 75 }, { min: 499, fee: 50 }, { min: 888, fee: 0 }];
+    }
+    function shopBrandMeta(id) {
+        if (id === "seveneleven") return { id: "seveneleven", name: "7-11", label: "7-11冷凍店取", maxGoods: 2000 };
+        return { id: "familymart", name: "全家", label: "全家冷凍店取", maxGoods: 0 };
+    }
+    function shopLegacyTierList() {
+        var s = window.shopSettings || {};
+        var rows = shopNormalizeTiers(s.shippingTiers);
+        if (rows.length) return rows;
+        var fee = parseInt(s.shippingFee, 10);
+        if (!isFinite(fee) || fee < 0) fee = 75;
+        var free = parseInt(s.freeShipping, 10);
+        if (!isFinite(free) || free < 0) free = 888;
+        rows = [{ min: 0, fee: fee }, { min: 499, fee: 50 }, { min: free, fee: 0 }];
+        return shopNormalizeTiers(rows);
+    }
+    function shopBrandList() {
+        var s = window.shopSettings || {};
+        var raw = s.shippingBrands;
+        var list = [];
+        SHOP_BRAND_ORDER.forEach(function (id) {
+            var meta = shopBrandMeta(id);
+            var row = raw && (raw[id] || raw[meta.name]);
+            var tiers = shopNormalizeTiers(row && (row.tiers || row.shippingTiers));
+            if (!tiers.length) tiers = (id === "familymart") ? shopLegacyTierList() : shopDefaultBrandTiers(id);
+            var maxGoods = parseInt(row && row.maxGoods, 10);
+            if (!isFinite(maxGoods) || maxGoods < 0) maxGoods = meta.maxGoods;
+            list.push({
+                id: id,
+                name: (row && row.name) || meta.name,
+                label: (row && row.label) || meta.label,
+                maxGoods: maxGoods,
+                tiers: tiers
+            });
+        });
+        return list;
+    }
+    function shopBrandById(id) {
+        var list = shopBrandList();
+        var found = null;
+        list.forEach(function (row) {
+            if (row.id === id || row.name === id || row.label === id) found = row;
+        });
+        return found || list[0];
+    }
+    function shopTierList(brandId) {
+        return shopBrandById(brandId).tiers;
+    }
+    window.shopShippingBrands = function () { return shopBrandList(); };
+    window.shopShippingBrand = function (brandId) { return shopBrandById(brandId); };
+    window.shopShippingTiers = function (brandId) { return shopTierList(brandId); };
+    window.shopShippingQuote = function (subtotal, brandId) {
         var n = parseInt(subtotal, 10) || 0;
         if (n < 0) n = 0;
-        var tiers = shopTierList();
+        var brand = shopBrandById(brandId);
+        var tiers = brand.tiers;
         var current = tiers[0] || { min: 0, fee: 0 };
         var next = null;
         tiers.forEach(function (row) {
             if (n >= row.min) current = row;
             else if (!next) next = row;
         });
-        return { fee: current.fee, next: next };
+        return { fee: current.fee, next: next, brand: brand };
     };
-    window.shopShippingTip = function (subtotal, minOrder) {
+    window.shopBrandIconHtml = function (brand) {
+        var id = (typeof brand === "string") ? brand : ((brand && brand.id) || "");
+        var name = (brand && typeof brand === "object" && brand.name) || "";
+        if (id === "seveneleven" || name === "7-11") {
+            id = "seveneleven";
+            name = "7-11";
+        } else {
+            id = "familymart";
+            name = "全家";
+        }
+        var src = (id === "seveneleven") ? "images/icons/711.svg" : "images/icons/familymart.svg";
+        return '<img class="shop-brand-logo" src="' + src + '" alt="' + name + '" aria-label="' + name + '" height="18">';
+    };
+    window.shopShippingTip = function (subtotal, minOrder, brandId) {
         var n = parseInt(subtotal, 10) || 0;
         var floor = parseInt(minOrder, 10) || 0;
-        if (n <= 0) return "再加購 NT$ " + Math.max(Math.ceil(floor - n), 1) + " 就能下單囉！😊\n全店滿 NT$ " + floor + " 即可結帳，再多挑一樣小點心吧～";
-        var q = window.shopShippingQuote(n);
-        if (!q.next) {
-            if (q.fee <= 0) return "已達免運門檻！";
-            return "目前冷凍宅配運費 NT$ " + q.fee;
+        if (floor > 0 && n < floor) {
+            return "還差 NT$ " + Math.max(Math.ceil(floor - n), 1) + " 才能結帳唷（最低消費 NT$ " + floor + "）";
         }
-        var gap = q.next.min - n;
-        if (q.next.fee <= 0) return "再買 NT$ " + gap + " 元即享免運費宅配！";
-        return "再買 NT$ " + gap + " 元，運費從 " + q.fee + " 變成 " + q.next.fee;
+        if (brandId) {
+            var q = window.shopShippingQuote(n, brandId);
+            var name = (q.brand && q.brand.name) || "超商";
+            if (!q.next) {
+                if (q.fee <= 0) return "已享免運費唷！";
+                return "超商冷凍店取運費：" + name + " NT$ " + q.fee;
+            }
+            var gap = q.next.min - n;
+            if (q.next.fee <= 0) return "超商冷凍店取運費：" + name + " NT$ " + q.fee + "，再買 NT$ " + gap + " 元即享免運費唷！";
+            return "再買 NT$ " + gap + " 元，運費從 " + q.fee + " 變成 " + q.next.fee;
+        }
+        var brands = shopBrandList();
+        var parts = [];
+        var nextFree = null;
+        var allFree = brands.length > 0;
+        brands.forEach(function (brand) {
+            var q = window.shopShippingQuote(n, brand.id);
+            if (q.fee > 0) allFree = false;
+            parts.push(brand.name + " NT$ " + q.fee);
+            brand.tiers.forEach(function (row) {
+                if (row.fee <= 0 && row.min > n && (nextFree === null || row.min < nextFree)) nextFree = row.min;
+            });
+        });
+        if (allFree) return "已享免運費唷！";
+        var now = "超商冷凍店取運費：" + parts.join("、");
+        if (nextFree != null && nextFree > n) return now + "，再買 NT$ " + (nextFree - n) + " 元即享免運費唷！";
+        return now;
+    };
+    window.shopShippingTipHtml = function (subtotal, minOrder, brandId) {
+        var n = parseInt(subtotal, 10) || 0;
+        var floor = parseInt(minOrder, 10) || 0;
+        if (floor > 0 && n < floor) {
+            return window.shopMinOrderTipHtml ? window.shopMinOrderTipHtml(n, floor) : window.shopShippingTip(n, floor);
+        }
+        function feePart(brand, fee) {
+            return window.shopBrandIconHtml(brand) + " NT$ " + fee;
+        }
+        if (brandId) {
+            var q = window.shopShippingQuote(n, brandId);
+            if (!q.next) {
+                if (q.fee <= 0) return "已享免運費唷！";
+                return "超商冷凍店取運費：" + feePart(q.brand, q.fee);
+            }
+            var gap = q.next.min - n;
+            if (q.next.fee <= 0) return "超商冷凍店取運費：" + feePart(q.brand, q.fee) + "，再買 NT$ " + gap + " 元即享免運費唷！";
+            return "再買 NT$ " + gap + " 元，運費從 " + q.fee + " 變成 " + q.next.fee;
+        }
+        var brands = shopBrandList();
+        var parts = [];
+        var nextFree = null;
+        var allFree = brands.length > 0;
+        brands.forEach(function (brand) {
+            var q = window.shopShippingQuote(n, brand.id);
+            if (q.fee > 0) allFree = false;
+            parts.push(feePart(brand, q.fee));
+            brand.tiers.forEach(function (row) {
+                if (row.fee <= 0 && row.min > n && (nextFree === null || row.min < nextFree)) nextFree = row.min;
+            });
+        });
+        if (allFree) return "已享免運費唷！";
+        var now = "超商冷凍店取運費：" + parts.join("、");
+        if (nextFree != null && nextFree > n) return now + "，再買 NT$ " + (nextFree - n) + " 元即享免運費唷！";
+        return now;
     };
     function shopTaiwanToday() {
         return new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" });
@@ -193,7 +352,7 @@ window.shopSettings = {
         if (document.getElementById("shop-pause-style")) return;
         var st = document.createElement("style");
         st.id = "shop-pause-style";
-        st.textContent = ".shop-checkout-paused{background:#d6d3d1!important;color:#fff!important;cursor:not-allowed!important;box-shadow:none!important;}";
+        st.textContent = ".shop-checkout-paused{background:#d6d3d1!important;color:#fff!important;cursor:not-allowed!important;box-shadow:none!important;}.shop-checkout-min{background:#d6d3d1!important;color:#fff!important;cursor:not-allowed!important;box-shadow:none!important;}";
         document.head.appendChild(st);
     }
     window.shopLockCheckoutButtons = function () {
@@ -369,6 +528,92 @@ window.shopSettings = {
             old.textContent = "";
         }
     }
+    function shopMinOrderState(subtotal, minOrder) {
+        var n = parseInt(subtotal, 10) || 0;
+        if (n < 0) n = 0;
+        var settings = window.shopSettings || {};
+        var floor = parseInt(minOrder != null ? minOrder : settings.minOrder, 10) || 0;
+        if (floor < 0) floor = 0;
+        return { n: n, floor: floor, below: floor > 0 && n < floor, gap: Math.max(Math.ceil(floor - n), 0) };
+    }
+    window.shopMinOrderTipHtml = function (subtotal, minOrder) {
+        var st = shopMinOrderState(subtotal, minOrder);
+        var gap = Math.max(st.gap, 1);
+        return "還差 <span class=\"font-semibold\" style=\"color:#92400e\">NT$ " + gap + "</span> 才能結帳唷（最低消費 NT$ " + st.floor + "）";
+    };
+    window.shopSyncMinOrderBar = function (subtotal, minOrder) {
+        var st = shopMinOrderState(subtotal, minOrder);
+        var tip = document.getElementById("free-shipping-tip");
+        if (tip) {
+            if (st.below) {
+                tip.innerHTML = window.shopMinOrderTipHtml(st.n, st.floor);
+            } else if (window.shopShippingTipHtml) {
+                tip.innerHTML = window.shopShippingTipHtml(st.n, st.floor);
+            }
+        }
+        shopBrandLogoCss();
+        shopFixCartTotalTitle();
+        shopFixCodTip();
+        shopPauseCss();
+        var paused = window.shopOrdersPaused && window.shopOrdersPaused();
+        document.querySelectorAll("button").forEach(function (btn) {
+            var oc = btn.getAttribute("onclick") || "";
+            if (oc.indexOf("saveToCartAndGo") === -1 && String(btn.textContent || "").indexOf("前往結帳") === -1) return;
+            if (st.below) {
+                btn.disabled = true;
+                btn.setAttribute("aria-disabled", "true");
+                btn.classList.add("shop-checkout-min");
+            } else {
+                btn.classList.remove("shop-checkout-min");
+                if (!paused) {
+                    btn.disabled = false;
+                    btn.removeAttribute("aria-disabled");
+                }
+            }
+        });
+    };
+    function shopBrandLogoCss() {
+        if (document.getElementById("shop-brand-logo-style")) return;
+        var st = document.createElement("style");
+        st.id = "shop-brand-logo-style";
+        st.textContent = ".shop-brand-logo{height:18px;width:auto;display:inline-block;vertical-align:-0.28em;margin:0 0.12em;object-fit:contain}.shipping-brand-card .shop-brand-logo{height:22px;vertical-align:-0.36em;margin:0 0.35em 0 0}";
+        document.head.appendChild(st);
+    }
+    function shopFixCartTotalTitle() {
+        var total = document.getElementById("entire-cart-total");
+        var root = document;
+        if (total) {
+            var col = total.parentElement;
+            root = (col && col.parentElement) || col || document;
+        }
+        (root || document).querySelectorAll("span, p").forEach(function (el) {
+            var t = String(el.textContent || "").replace(/\s+/g, " ").trim();
+            if (t.indexOf("目前訂單累計總額") !== -1 && t.indexOf("包含其他商品") !== -1 && el.children.length === 0) {
+                el.textContent = "目前訂單累計總額";
+            }
+        });
+    }
+    function shopFixCodTip() {
+        var el = document.getElementById("cod-limit-tip");
+        if (!el) return;
+        var t = String(el.textContent || "");
+        if (t.indexOf("貨到付款") === -1 && t.indexOf("單筆滿") === -1) return;
+        var n = parseInt((window.shopSettings || {}).codLimit, 10) || 2000;
+        el.textContent = "訂單滿 NT$ " + n.toLocaleString() + " 僅提供銀行轉帳匯款唷！";
+    }
+    function wrapMinOrderBar() {
+        var fn = window.calculatePageTotal;
+        if (typeof fn === "function" && !fn._shopMinWrapped) {
+            window.calculatePageTotal = function () {
+                var result = fn.apply(this, arguments);
+                var el = document.getElementById("entire-cart-total");
+                if (el) window.shopSyncMinOrderBar(parseInt(String(el.textContent || "").replace(/[^\d-]/g, ""), 10) || 0);
+                return result;
+            };
+            window.calculatePageTotal._shopMinWrapped = true;
+        }
+        if (typeof window.calculatePageTotal === "function") window.calculatePageTotal();
+    }
     function wrapLegacyCartTotals() {
         function wrap(name) {
             var fn = window[name];
@@ -424,6 +669,10 @@ window.shopSettings = {
         });
         shopEnsureNt();
         window.shopLockCheckoutButtons();
+        shopBrandLogoCss();
+        shopFixCartTotalTitle();
+        shopFixCodTip();
+        wrapMinOrderBar();
     };
     function shopNtCss() {
         if (document.getElementById("shop-nt-style")) return;
