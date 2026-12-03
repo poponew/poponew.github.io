@@ -75,7 +75,7 @@
                 "name": "運費怎麼算？可以超商取貨嗎？",
                 "acceptedAnswer": {
                     "@type": "Answer",
-                    "text": "為了保持甜點的新鮮美味，全店改以全家、7-11 低溫冷凍店取，不提供宅配與常溫寄送。請在訂單填寫門市名稱與店號。全店滿 NT$888 免運。全家冷凍店取：滿 NT$499 運費 NT$50，未滿 NT$499 運費 NT$75。7-11冷凍店取：滿 NT$499 運費 NT$65，未滿 NT$499 運費 NT$95；商品金額以 NT$2,000 為上限。超商店取滿 NT$299 就能下單，小份量也能輕鬆嘗鮮。冷凍店取運費我們幫您分擔一部分。高雄也可選擇「高雄面交自取」（免運）：地點在金弘笙汽車百貨門口（高雄市三民區九如一路501號），免運費、無最低消費，限銀行轉帳；預約日期最早隔天起，時段為 13:00–15:00、15:00–18:00、18:00–20:00，急單可於官方 LINE 詢問。目前僅限本島店取，不寄離島。"
+                    "text": "為了保持甜點的新鮮美味，全店以全家、7-11 低溫冷凍店取，不提供宅配與常溫寄送。請在訂單填寫門市名稱與店號。全店滿 NT$888 免運。全家冷凍店取：滿 NT$499 運費 NT$50，未滿 NT$499 運費 NT$75。7-11冷凍店取：滿 NT$499 運費 NT$65，未滿 NT$499 運費 NT$95；商品金額以 NT$2,000 為上限。超商店取滿 NT$299 就能下單，小份量也能輕鬆嘗鮮。冷凍店取運費我們幫您分擔一部分。高雄也可選擇「高雄面交自取」（免運）：地點在金弘笙汽車百貨門口（高雄市三民區九如一路501號），免運費、無最低消費，限銀行轉帳；預約日期最早隔天起，時段為 13:00–15:00、15:00–18:00、18:00–20:00，急單可於官方 LINE 詢問。目前僅限本島店取，不寄離島。"
                 }
             },
             {
@@ -172,6 +172,9 @@
         .qa .answer b { white-space: nowrap; }
         .qa .ship-lines { list-style: none; margin: 0.45rem 0 0; padding: 0; }
         .qa .ship-lines li + li { margin-top: 0.15rem; }
+        .qa .ship-head { display: flex; align-items: center; flex-wrap: wrap; width: fit-content; max-width: 100%; margin-bottom: 0; padding: 0.2rem 0.7rem; background: #fef3c7; color: #78350f; border-radius: 0.5rem; font-weight: 600; }
+        .qa .ship-head .shop-brand-logo { height: 22px; width: auto; margin: 0 0.3em 0 0; object-fit: contain; }
+        .qa .ship-head .ship-head-note { margin-left: 0.15em; font-size: 0.8rem; font-weight: 500; color: #92400e; }
         .qa-group { margin: 1.5rem 0.15rem 0.65rem; color: #b45309; font-size: 1rem; font-weight: 700; line-height: 1.4; }
         .qa-group:first-child { margin-top: 0; }
     </style>
@@ -256,24 +259,23 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 <details>
                     <summary id="faq-ship">運費怎麼算？可以超商取貨嗎？</summary>
                     <div class="answer">
-                        <p>為了保持甜點的新鮮美味，全店改以全家、7-11 低溫冷凍店取，不提供宅配與常溫寄送。請在訂單填寫門市名稱與店號。</p>
+                        <p>為了保持甜點的新鮮美味，全店以全家、7-11 低溫冷凍店取，不提供宅配與常溫寄送。請在訂單填寫門市名稱與店號。</p>
                         <p class="mt-3">全店滿 <b data-shop="freeMin">NT$888</b> 免運 🎉</p>
                         <div id="faq-ship-brands">
-                            <p class="mt-3 font-medium text-stone-700">全家冷凍店取</p>
+                            <p class="mt-3 ship-head"><img class="shop-brand-logo" src="images/icons/familymart.svg" alt="全家" aria-label="全家" height="22">冷凍店取</p>
                             <ul class="ship-lines" data-ship-brand="familymart">
                                 <li>・滿 <b>NT$499</b>，運費只要 <b>NT$50</b></li>
                                 <li>・未滿 <b>NT$499</b>，運費 <b>NT$75</b></li>
                             </ul>
-                            <p class="mt-3 font-medium text-stone-700">7-11冷凍店取</p>
+                            <p class="mt-3 ship-head"><img class="shop-brand-logo" src="images/icons/711.svg" alt="7-11" aria-label="7-11" height="22">冷凍店取<span class="ship-head-note">（商品金額以 <b data-shop="sevenMax">NT$2,000</b> 為上限）</span></p>
                             <ul class="ship-lines" data-ship-brand="seveneleven">
                                 <li>・滿 <b>NT$499</b>，運費只要 <b>NT$65</b></li>
                                 <li>・未滿 <b>NT$499</b>，運費 <b>NT$95</b></li>
                             </ul>
-                            <p class="mt-2 text-xs text-stone-500">7-11 商品金額以 <b data-shop="sevenMax">NT$2,000</b> 為上限。</p>
                         </div>
                         <p class="mt-3">超商店取滿 <b data-shop="minOrderPlain">NT$299</b> 就能下單，小份量也能輕鬆嘗鮮 😊</p>
                         <p class="mt-2">冷凍店取運費我們幫您分擔一部分。目前僅限本島店取，不寄離島，亦不提供常溫寄送。</p>
-                        <p class="mt-3 font-medium text-stone-700">高雄面交自取（免運）</p>
+                        <p class="mt-3 ship-head">📍 高雄面交自取（免運）</p>
                         <ul class="ship-lines">
                             <li>・地點：金弘笙汽車百貨門口（高雄市三民區九如一路501號）</li>
                             <li>・免運費、無最低消費，限銀行轉帳</li>
