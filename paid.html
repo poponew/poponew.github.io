@@ -125,7 +125,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             <p class="text-stone-500 text-sm text-center mt-2 leading-relaxed">這只是通知店家「我已匯款」，還要等對完帳才算出貨。取貨付款不用填這頁。</p>
 
             <div id="done-box" class="hidden mt-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm leading-relaxed">
-                已通知店家，狀態會標成「客人已回報匯款」。對完銀行後才會改成已對帳。
+                <p id="done-first" class="m-0">已通知店家，狀態會標成「客人已回報匯款」。對完銀行後才會改成已對帳。</p>
+                <p id="done-updated" class="hidden m-0">已把更新後的匯款末五碼通知店家。請再等店家對完帳。</p>
             </div>
             <p id="done-repeat" class="hidden mt-3 text-xs text-stone-500 text-center">這筆訂單先前已回報過，不必再送一次。</p>
 
@@ -171,12 +172,27 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         var errorBox = document.getElementById("error-box");
 
         function storageKey(id) { return "poponew_paid_" + id; }
+        function setDoneVariant(variant) {
+            var first = document.getElementById("done-first");
+            var updated = document.getElementById("done-updated");
+            if (first) first.classList.toggle("hidden", variant === "updated");
+            if (updated) updated.classList.toggle("hidden", variant !== "updated");
+            if (variant === "repeat") doneRepeat.classList.remove("hidden");
+            else doneRepeat.classList.add("hidden");
+        }
         function showDone(repeat) {
             form.classList.add("hidden");
             missingBox.classList.add("hidden");
             errorBox.classList.add("hidden");
             doneBox.classList.remove("hidden");
-            if (repeat) doneRepeat.classList.remove("hidden");
+            setDoneVariant(repeat ? "repeat" : "first");
+        }
+        function showDoneUpdated() {
+            form.classList.add("hidden");
+            missingBox.classList.add("hidden");
+            errorBox.classList.add("hidden");
+            doneBox.classList.remove("hidden");
+            setDoneVariant("updated");
         }
 
         if (!orderId) {
@@ -186,21 +202,56 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             document.getElementById("order-id").value = orderId;
             document.getElementById("phone").value = phone;
             document.getElementById("last-five").value = lastFive;
-            if (localStorage.getItem(storageKey(orderId))) showDone(true);
+            if (localStorage.getItem(storageKey(orderId))) {
+                showDone(true);
+            } else {
+                checkOrderStatus(orderId, phone);
+            }
         }
 
-
-        function isPaidBackendSuccess(respText) {
-            var rawText = String(respText || "").replace(/^﻿/, "").trim();
-            if (!rawText) return false;
-            if (rawText === "成功") return true;
+        function parsePaidJson(respText) {
+            var rawText = String(respText || "").replace(/^\uFEFF/, "").trim();
+            if (!rawText) return null;
             try {
                 var data = JSON.parse(rawText);
-                if (!data || typeof data !== "object") return false;
-                if (data.ok === true || data.success === true) return true;
-                var result = String(data.result || data.status || "").toLowerCase();
-                if (result === "success" || result === "ok" || result === "true" || result === "成功") return true;
-            } catch (err) {}
+                if (!data || typeof data !== "object") return null;
+                return data;
+            } catch (err) {
+                return null;
+            }
+        }
+
+        function checkOrderStatus(id, tel) {
+            fetch(SHEET_WEB_APP, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify({
+                    action: "order_status",
+                    order_id: id,
+                    customer_phone: tel
+                })
+            })
+            .then(function(res) { return res.text(); })
+            .then(function(respText) {
+                var data = parsePaidJson(respText);
+                if (!data || data.found !== true) return;
+                if (data.already_reported === true) {
+                    localStorage.setItem(storageKey(id), String(Date.now()));
+                    showDone(true);
+                }
+            })
+            .catch(function() {});
+        }
+
+        function isPaidBackendSuccess(respText) {
+            var rawText = String(respText || "").replace(/^\uFEFF/, "").trim();
+            if (!rawText) return false;
+            if (rawText === "成功") return true;
+            var data = parsePaidJson(rawText);
+            if (!data) return false;
+            if (data.ok === true || data.success === true) return true;
+            var result = String(data.result || data.status || "").toLowerCase();
+            if (result === "success" || result === "ok" || result === "true" || result === "成功") return true;
             return false;
         }
 
@@ -266,7 +317,14 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 if (isPaidBackendSuccess(respText)) {
                     localStorage.setItem(storageKey(id), String(Date.now()));
                     errorBox.classList.add("hidden");
-                    showDone(false);
+                    var data = parsePaidJson(respText);
+                    if (data && data.already === true) {
+                        showDone(true);
+                    } else if (data && data.updated === true) {
+                        showDoneUpdated();
+                    } else {
+                        showDone(false);
+                    }
                 } else {
                     showPaidError();
                 }

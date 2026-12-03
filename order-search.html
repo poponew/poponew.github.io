@@ -398,6 +398,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                         }
 
                         const alreadyReported = order.orderId && localStorage.getItem('poponew_paid_' + order.orderId);
+                        const sheetReported = /已回報/.test(order.payStatus);
                         const canReportPaid = order.orderId
                             && String(order.paymentMethod).includes('轉帳')
                             && !/已收|已對帳|完成|已回報/.test(order.payStatus)
@@ -467,8 +468,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                                     <div class="col-span-2 paid-notice">
                                         <a href="${paidHref}" class="paid-notice-btn">通知店家我已匯款</a>
                                         <p class="paid-notice-hint">這只是通知店家，還要等對完帳才算出貨。</p>
-                                    </div>` : (alreadyReported && String(order.paymentMethod).includes('轉帳') ? `
-                                    <div class="col-span-2 text-[11px] text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">這筆訂單已在本機回報過匯款，不必再送一次。</div>` : '')}
+                                    </div>` : ((sheetReported || (alreadyReported && String(order.paymentMethod).includes('轉帳'))) ? `
+                                    <div class="col-span-2 text-[11px] text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">這筆訂單已回報過匯款，不必再送一次。</div>` : '')}
                                 </div>
                             </div>`;
                     });
