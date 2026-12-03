@@ -120,9 +120,9 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             </div>
 
             <div class="space-y-3">
-                <label class="block text-sm font-medium text-stone-600">取貨超商 <span class="text-red-500">*</span></label>
-                <p class="text-xs text-amber-700 flex items-center gap-1">
-                    ⚠️ 目前僅限台灣本島冷凍店取，暫不開放離島區域，亦無常溫寄送，敬請見諒。
+                <label class="block text-sm font-medium text-stone-600">取貨方式 <span class="text-red-500">*</span></label>
+                <p id="store-limit-note" class="text-xs text-amber-700 flex items-center gap-1">
+                    ⚠️ 超商目前僅限台灣本島冷凍店取，暫不開放離島區域，亦無常溫寄送，敬請見諒。
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <label class="shipping-brand-card is-selected flex flex-col gap-1 p-3 cursor-pointer transition">
@@ -139,8 +139,16 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                         </span>
                         <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="seveneleven-fee-hint">未滿 NT$499 為 NT$95，滿 NT$499 為 NT$65，滿 NT$888 免運。商品金額以 NT$2,000 為上限。</span>
                     </label>
+                    <label class="shipping-brand-card flex flex-col gap-1 p-3 cursor-pointer transition" style="grid-column:1 / -1">
+                        <span class="flex items-center gap-2">
+                            <input type="radio" name="shipping_brand" value="pickup" class="w-4 h-4 text-amber-700" onchange="onShippingBrandChange()">
+                            <span class="text-sm font-semibold text-stone-700 inline-flex items-center">📍 高雄面交自取（免運）</span>
+                        </span>
+                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="pickup-fee-hint">免運費、無最低消費，<span class="font-semibold" style="color:#92400e">限銀行轉帳</span></span>
+                    </label>
                 </div>
                 <p id="seven-limit-tip" class="hidden text-xs text-red-600 font-medium leading-relaxed">7-11 冷凍店取的商品金額上限為 NT$2,000。請改選全家，或減少購物車金額後再下單。</p>
+                <div id="store-fields">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-stone-600 mb-1">門市名稱 <span class="text-red-500">*</span></label>
@@ -150,6 +158,58 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                     <div>
                         <label class="block text-sm font-medium text-stone-600 mb-1">門市店號 <span class="text-red-500">*</span></label>
                         <input type="text" id="store-no" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="請填寫門市店號" autocomplete="off">
+                    </div>
+                </div>
+                </div>
+                <div id="pickup-fields" style="display:none">
+                    <div style="display:flex;flex-direction:column;gap:14px">
+                        <p class="text-sm text-stone-700 leading-relaxed" style="margin:0">面交地點：金弘笙汽車百貨門口（高雄市三民區九如一路501號）<a href="https://www.google.com/maps/search/?api=1&query=%E9%87%91%E5%BC%98%E7%AC%99%E6%B1%BD%E8%BB%8A%E7%99%BE%E8%B2%A8+%E9%AB%98%E9%9B%84%E5%B8%82%E4%B8%89%E6%B0%91%E5%8D%80%E4%B9%9D%E5%A6%82%E4%B8%80%E8%B7%AF501%E8%99%9F" target="_blank" rel="noopener noreferrer" title="在 Google 地圖開啟" aria-label="在 Google 地圖開啟面交地點" style="display:inline-flex;align-items:center;vertical-align:middle;margin-left:6px"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="#ea4335" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg></a></p>
+                        <div style="background:#fef3c7;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.75">
+                            <p style="margin:0 0 4px;font-weight:700">溫馨提醒</p>
+                            <ul style="margin:0;padding-left:1.2em;list-style:disc">
+                                <li>請完成銀行轉帳後才算預約成功。</li>
+                                <li>請務必加入官方 LINE，方便連絡面交事宜。</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-stone-600 mb-1" for="line-name">LINE 顯示名稱 <span class="text-red-500">*</span></label>
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+                                <input type="text" id="line-name" class="h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" style="flex:1 1 12rem;min-width:0;width:auto" placeholder="方便我們在官方 LINE 核對訂單與聯繫" autocomplete="off">
+                                <button type="button" data-line-open class="inline-flex items-center justify-center shrink-0" style="flex:0 0 auto;white-space:nowrap;gap:8px;padding:0 14px;height:44px;background:#06C755;color:#fff;border:0;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer" aria-label="加入官方LINE"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#fff"/><path fill="#06C755" d="M12.03 5.55c-3.68 0-6.66 2.38-6.66 5.32 0 2.62 2.32 4.82 5.46 5.23.21.04.47.13.54.3.06.15.04.38.02.53l-.09.53c-.03.18-.13.65.58.35 1.16-.49 3.14-1.84 4.3-3.15C17.4 13.02 18 11.66 18 10.87c0-2.94-2.98-5.32-5.97-5.32z"/></svg>加入官方LINE</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-stone-600 mb-1" for="pickup-date">預約面交日期 <span class="text-red-500">*</span></label>
+                                    <input type="date" id="pickup-date" class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-stone-600 mb-1" for="pickup-time">預約面交時段 <span class="text-red-500">*</span></label>
+                                    <select id="pickup-time" class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base bg-white">
+                                        <option value="">請選擇時段</option>
+                                        <option value="13:00–15:00">13:00–15:00</option>
+                                        <option value="15:00–18:00">15:00–18:00</option>
+                                        <option value="18:00–20:00">18:00–20:00</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <p class="text-xs text-stone-500 leading-relaxed" style="margin:8px 0 0">急單可於官方 LINE 詢問；實際取貨時間以官方 LINE 確認為準。</p>
+                        </div>
+                        <div>
+                            <p class="block text-sm font-medium text-stone-600 mb-1" style="margin:0 0 6px">取貨前是否需要預先加熱？（僅限司康、軟餅乾、鬆餅等烘焙類） <span class="text-red-500">*</span></p>
+                            <div style="display:flex;flex-direction:column;gap:6px" class="text-sm">
+                                <label class="flex items-center gap-2 cursor-pointer select-none">
+                                    <input type="radio" name="pickup_heat" value="不需要" checked class="w-4 h-4 text-amber-700">
+                                    <span>不需要（冷凍／冷藏原樣取貨）</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer select-none">
+                                    <input type="radio" name="pickup_heat" value="需要" class="w-4 h-4 text-amber-700">
+                                    <span>需要預先加熱（司康、軟餅乾、鬆餅等）</span>
+                                </label>
+                            </div>
+                            <p class="text-xs text-stone-500 leading-relaxed" style="margin:6px 0 0">巴斯克、生乳捲等需冷藏／冷凍品項不提供加熱。</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -162,6 +222,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
                 <label class="block text-sm font-semibold text-stone-700 border-b border-stone-200 pb-1">付款方式 <span class="text-red-500">*</span></label>
                 <p id="cod-limit-hint" class="text-xs text-amber-700" style="margin:0.5rem 0 0.5rem;">訂單滿 NT$ 2,000 僅提供銀行轉帳匯款唷！</p>
+                <p id="pickup-pay-note" class="text-xs text-amber-700" style="display:none;margin:0.5rem 0 0.5rem;">高雄面交自取僅提供銀行轉帳，請於轉帳完成後送出訂單。</p>
                 <div class="flex gap-6 text-sm" style="margin:0 0 0.4rem;">
                     <label class="flex items-center gap-2 cursor-pointer select-none">
                         <input type="radio" name="payment_method" value="轉帳匯款" checked onchange="togglePaymentInfo(this.value); saveCustomerProfile();" class="w-4 h-4 text-amber-700">
@@ -174,20 +235,12 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 </div>
 
                 <div id="transfer-info" class="bg-white rounded-lg border border-stone-100 text-xs text-stone-600" style="padding:0.6rem 0.75rem;display:flex;flex-direction:column;gap:0.5rem;">
-                    <div class="bg-stone-50 p-2.5 rounded-lg border border-stone-200 flex justify-between items-center flex-wrap gap-2">
-                        <div>
-                            <p class="font-medium text-amber-900 text-sm">🏦 中國信託 (822)</p>
-                            <p class="text-stone-700 font-mono text-sm mt-0.5" id="bank-account-num">439540154414</p>
-                            <p class="text-stone-500">戶名：吳○蒼</p>
-                        </div>
-                        <button type="button" onclick="copyAccount()" class="bg-stone-200 hover:bg-stone-300 text-stone-700 px-3 py-1.5 rounded-md font-medium transition active:scale-95">
-                            📋 複製帳號
-                        </button>
+                    <div style="background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7">
+                        <p style="margin:0;font-weight:700">🏦 銀行轉帳說明</p>
+                        <p style="margin:4px 0 0">匯款帳號將於送出訂單後寄送至您的 Email 訂單確認信中，請依信內資訊完成轉帳。</p>
+                        <p style="margin:4px 0 0;font-size:12px;color:#9a3412">轉帳完成後，請按信內「我已匯款，通知店家」按鈕，並填寫匯款帳號末五碼。</p>
                     </div>
-                    <div>
-                        <label class="block text-xs font-medium text-stone-700 mb-1">請輸入您的轉帳帳號後五碼 <span class="text-red-500">*</span></label>
-                        <input type="text" id="account_last_five" placeholder="例如: 12345" class="w-full md:w-1/2 h-9 px-3 border border-stone-300 rounded-md focus:outline-none text-base">
-                    </div>
+                    <input type="hidden" id="account_last_five" value="">
                 </div>
             </div>
 
@@ -223,15 +276,15 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "1": { name: "經典核桃巧克力美式軟餅乾", weight: "", note: "", url: "msbg.html", price: 100 },
             "2": { name: "草莓棉花糖核桃巧克力軟餅乾", weight: "", note: "", url: "msbg.html", price: 125 },
             "3": { name: "杏仁片棉花糖苦甜巧克力軟餅乾", weight: "", note: "", url: "msbg.html", price: 130 },
-            "4": { name: "Oreo 碎片棉花糖巧克力軟餅乾", weight: "", note: "", url: "msbg.html", price: 125 },
+            "4": { name: "Oreo 碎片棉花糖巧克力軟餅乾", weight: "", note: "", url: "msbg.html", price: 130 },
             "5": { name: "醇黑榛果巧克力軟餅乾", weight: "", note: "", url: "msbg.html", price: 120 },
             "6": { name: "柑橘奶酪軟餅乾", weight: "", note: "", url: "msbg.html", price: 130 },
-            "7": { name: "經典Oreo奶酪軟餅乾", weight: "", note: "", url: "msbg.html", price: 130 },
+            "7": { name: "經典Oreo奶酪軟餅乾", weight: "", note: "", url: "msbg.html", price: 135 },
             "8": { name: "抹茶柚子巴斯克 (6吋切片)", weight: "120", note: "", url: "mcyobsk.html", price: 145 },
             "9": { name: "抹茶柚子巴斯克 (6吋整顆)", weight: "720", note: "需5~7工作天出貨", url: "mcyobsk.html", price: 860 },
-            "10": { name: "日式焙茶巴斯克(6吋切片)", weight: "120", note: "", url: "bcbsk.html", price: 145 },
+            "10": { name: "日式焙茶巴斯克(6吋切片)", weight: "120", note: "", url: "bcbsk.html", price: 140 },
             "11": { name: "鐵觀音巴斯克(6吋切片)", weight: "120", note: "", url: "bcbsk.html", price: 140 },
-            "12": { name: "日式焙茶巴斯克(6吋整顆)", weight: "720", note: "需5~7工作天出貨", url: "bcbsk.html", price: 870 },
+            "12": { name: "日式焙茶巴斯克(6吋整顆)", weight: "720", note: "需5~7工作天出貨", url: "bcbsk.html", price: 840 },
             "13": { name: "鐵觀音巴斯克(6吋整顆)", weight: "720", note: "需5~7工作天出貨", url: "bcbsk.html", price: 840 },
             "14": { name: "經典原味司康", weight: "", note: "", url: "scone.html", price: 55 },
             "15": { name: "核桃司康", weight: "", note: "", url: "scone.html", price: 70 },
@@ -240,7 +293,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "18": { name: "抹茶司康", weight: "", note: "", url: "scone.html", price: 80 },
             "19": { name: "香濃乳酪丁司康", weight: "", note: "", url: "scone.html", price: 85 },
             "20": { name: "巧克力豆豆司康", weight: "", note: "", url: "scone.html", price: 75 },
-            "21": { name: "萊姆葡萄司康", weight: "", note: "", url: "scone.html", price: 75 },
+            "21": { name: "蘭姆葡萄司康", weight: "", note: "", url: "scone.html", price: 75 },
             "22": { name: "蔓越莓司康", weight: "", note: "", url: "scone.html", price: 70 },
             "23": { name: "鹹蛋黃司康", weight: "", note: "", url: "scone.html", price: 75 },
             "24": { name: "迷你小司康(小歪歪)", weight: "", note: "11顆11種口味", url: "scone.html", price: 130 },
@@ -265,8 +318,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "43": { name: "蘭姆葡萄巴斯克(6吋整顆)", weight: "720", note: "需5~7工作天出貨", url: "lmptbsk.html", price: 810 },
             "44": { name: "太妃牛奶糖巴斯克(6吋切片)", weight: "120", note: "", url: "nntbsk.html", price: 125 },
             "45": { name: "太妃牛奶糖巴斯克(6吋整顆)", weight: "720", note: "需5~7工作天出貨", url: "nntbsk.html", price: 750 },
-            "46": { name: "Oreo巧克力巴斯克(6吋切片)", weight: "120", note: "", url: "oreobsk.html", price: 140 },
-            "47": { name: "Oreo巧克力巴斯克(6吋整顆)", weight: "720", note: "需5~7工作天出貨", url: "oreobsk.html", price: 840 },
+            "46": { name: "Oreo巧克力巴斯克(6吋切片)", weight: "120", note: "", url: "oreobsk.html", price: 145 },
+            "47": { name: "Oreo巧克力巴斯克(6吋整顆)", weight: "720", note: "需5~7工作天出貨", url: "oreobsk.html", price: 870 },
             "48": { name: "日式抹茶巴斯克(6吋切片)", weight: "120", note: "", url: "mcbsk.html", price: 145 },
             "49": { name: "日式抹茶巴斯克(6吋整顆)", weight: "720", note: "需5~7工作天出貨", url: "mcbsk.html", price: 870 },
             "50": { name: "鹽之花布列塔尼酥餅", weight: "", note: "", url: "bltn.html", price: 80 },
@@ -280,8 +333,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "58": { name: "檸檬夾心餅乾", weight: "", note: "1入", url: "lmck.html", price: 65 },
             "59": { name: "香濃奶油餅乾球", weight: "", note: "8入", url: "btck.html", price: 120 },
             "60": { name: "香濃奶油棒棒餅乾-經典原味", weight: "", note: "1入", url: "btck.html", price: 50 },
-            "61": { name: "香濃奶油棒棒餅乾-可可豆", weight: "", note: "1入", url: "btck.html", price: 55 },
-            "62": { name: "布朗尼生巧克力", weight: "", note: "", url: "borch.html", price: 150 },
+            "61": { name: "香濃奶油棒棒餅乾-可可豆", weight: "", note: "1入", url: "btck.html", price: 60 },
+            "62": { name: "布朗尼生巧克力", weight: "", note: "", url: "borch.html", price: 160 },
             "63": { name: "Oreo巧克力生乳酪棒棒糖蛋糕", weight: "", note: "", url: "obbt.html", price: 185 },
             "64": { name: "藍莓Oreo漸層生乳酪蛋糕", weight: "", note: "", url: "lmoreo.html", price: 185 },
             "65": { name: "小煤炭布朗尼餅乾", weight: "", note: "1入", url: "coal.html", price: 45 },
@@ -290,18 +343,18 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "68": { name: "可可三明治蛋糕", weight: "", note: "2入", url: "ccsmj.html", price: 100 },
             "69": { name: "迷你小司康(小歪歪)", weight: "", note: "11入11種口味", url: "sscone.html", price: 130 },
             "70": { name: "經典原味奶酪司康", weight: "", note: "", url: "mscone.html", price: 90 },
-            "71": { name: "70%巧克力奶酪司康", weight: "", note: "", url: "mscone.html", price: 115 },
-            "72": { name: "Oreo巧克力奶酪司康", weight: "", note: "", url: "mscone.html", price: 125 },
+            "71": { name: "70%巧克力奶酪司康", weight: "", note: "", url: "mscone.html", price: 120 },
+            "72": { name: "Oreo巧克力奶酪司康", weight: "", note: "", url: "mscone.html", price: 130 },
             "73": { name: "伯爵茶柑橘奶酪司康", weight: "", note: "", url: "mscone.html", price: 115 },
             "74": { name: "草莓蔓越莓乾奶酪司康", weight: "", note: "", url: "mscone.html", price: 130 },
-            "75": { name: "抹茶白巧蔓越莓奶酪司康", weight: "", note: "", url: "mscone.html", price: 135 },
+            "75": { name: "抹茶白巧蔓越莓奶酪司康", weight: "", note: "", url: "mscone.html", price: 140 },
             "76": { name: "金黃乳酪起司奶酪司康", weight: "", note: "", url: "mscone.html", price: 125 },
             "77": { name: "酷黑藍莓果醬奶酪司康", weight: "", note: "", url: "mscone.html", price: 130 },
             "78": { name: "一口酥迷你布列塔尼", weight: "", note: "3種口味9小顆", url: "sbltn.html", price: 120 },
             "79": { name: "布朗尼球球", weight: "", note: "6入", url: "blnball.html", price: 100 },
-            "80": { name: "經典原味費南雪", weight: "", note: "", url: "fnc.html", price: 45 },
-            "81": { name: "抹茶費南雪", weight: "", note: "", url: "fnc.html", price: 55 },
-            "82": { name: "可可費南雪", weight: "", note: "", url: "fnc.html", price: 55 },
+            "80": { name: "經典原味費南雪", weight: "", note: "", url: "fnc.html", price: 55 },
+            "81": { name: "抹茶費南雪", weight: "", note: "", url: "fnc.html", price: 65 },
+            "82": { name: "可可費南雪", weight: "", note: "", url: "fnc.html", price: 65 },
             "83": { name: "Lotus生乳酪棒棒糖蛋糕", weight: "", note: "", url: "Lotus.html", price: 200 },
             "84": { name: "肉桂焦糖蘋果核桃起司蛋糕", weight: "", note: "7吋切片", url: "rgapple.html", price: 180 },
             "85": { name: "OREO生乳酪獨享杯", weight: "", note: "", url: "oreocup.html", price: 110 },
@@ -310,8 +363,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "88": { name: "伯爵茶磅蛋糕", weight: "", note: "", url: "bjcbdg.html", price: 90 },
             "89": { name: "法式巧克力磅蛋糕", weight: "", note: "", url: "qklbdg.html", price: 95 },
             "90": { name: "法式酒漬果乾磅蛋糕", weight: "", note: "", url: "ggbdg.html", price: 95 },
-            "91": { name: "草莓乾布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 140 },
-            "92": { name: "巧克力布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 140 },
+            "91": { name: "草莓乾布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 150 },
+            "92": { name: "巧克力布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 150 },
             "93": { name: "焙茶珍珠糖奶酪司康", weight: "", note: "", url: "mscone.html", price: 125 },
             "94": { name: "迷你小司康(小歪歪)", weight: "", note: "3包特惠價", url: "sscone.html", price: 390, salePrice: 360 },
             "95": { name: "香濃奶油餅乾球", weight: "", note: "3包特惠價", url: "btck.html", price: 360, salePrice: 330 },
@@ -381,7 +434,96 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         let productSubtotal = 0;
         let shippingFee = shopCfg().shippingFee;
 
+        var PICKUP_ID = 'pickup';
+        var PICKUP_LABEL = '高雄面交自取';
+        var PICKUP_PLACE_LINE = '面交自取｜金弘笙九如店（九如一路501號）';
+        function isPickup() {
+            return shopSelectedBrandId() === PICKUP_ID;
+        }
+        function minOrderFor(cfg) {
+            return isPickup() ? 0 : cfg.minOrder;
+        }
+        function taipeiTomorrowStr() {
+            // 台灣時間 (UTC+8) 的「明天」，格式 YYYY-MM-DD
+            return new Date(Date.now() + 8 * 3600 * 1000 + 24 * 3600 * 1000).toISOString().slice(0, 10);
+        }
+        function pickupField(id) {
+            var el = document.getElementById(id);
+            return el ? String(el.value || '').trim() : '';
+        }
+        function pickupHeatValue() {
+            var c = document.querySelector('input[name="pickup_heat"]:checked');
+            return c ? c.value : '不需要';
+        }
+        function pickupSummaryText() {
+            var parts = [PICKUP_PLACE_LINE];
+            parts.push('預約：' + (pickupField('pickup-date') + ' ' + pickupField('pickup-time')).trim());
+            parts.push('加熱：' + pickupHeatValue());
+            parts.push('LINE：' + pickupField('line-name'));
+            return parts.join('｜');
+        }
+        function syncPickupUI() {
+            var on = isPickup();
+            var storeFields = document.getElementById('store-fields');
+            if (storeFields) storeFields.style.display = on ? 'none' : '';
+            var storeNote = document.getElementById('store-limit-note');
+            if (storeNote) storeNote.style.display = on ? 'none' : '';
+            ['store-name', 'store-no'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.required = !on;
+            });
+            var box = document.getElementById('pickup-fields');
+            if (box) box.style.display = on ? '' : 'none';
+            ['line-name', 'pickup-date', 'pickup-time'].forEach(function (id) {
+                var el = document.getElementById(id);
+                if (el) el.required = on;
+            });
+            var dateEl = document.getElementById('pickup-date');
+            if (dateEl) {
+                var minDate = taipeiTomorrowStr();
+                dateEl.min = minDate;
+                if (dateEl.value && dateEl.value < minDate) dateEl.value = '';
+            }
+            var codHint = document.getElementById('cod-limit-hint');
+            if (codHint) codHint.style.display = on ? 'none' : '';
+            var payNote = document.getElementById('pickup-pay-note');
+            if (payNote) payNote.style.display = on ? '' : 'none';
+            if (on) {
+                var transfer = document.querySelector('input[name="payment_method"][value="轉帳匯款"]');
+                if (transfer) transfer.checked = true;
+                togglePaymentInfo('轉帳匯款');
+            }
+        }
+        function validatePickup() {
+            var lineEl = document.getElementById('line-name');
+            var dateEl = document.getElementById('pickup-date');
+            var timeEl = document.getElementById('pickup-time');
+            if (!pickupField('line-name')) {
+                alert('❌ 請填寫 LINE 顯示名稱');
+                if (lineEl) lineEl.focus();
+                return false;
+            }
+            var minDate = taipeiTomorrowStr();
+            var dateVal = pickupField('pickup-date');
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+                alert('❌ 請選擇預約面交日期');
+                if (dateEl) dateEl.focus();
+                return false;
+            }
+            if (dateVal < minDate) {
+                alert('❌ 預約面交日期最早為隔天（' + minDate + '），急單請於官方 LINE 詢問');
+                if (dateEl) dateEl.focus();
+                return false;
+            }
+            if (!pickupField('pickup-time')) {
+                alert('❌ 請選擇預約面交時段');
+                if (timeEl) timeEl.focus();
+                return false;
+            }
+            return true;
+        }
         function shopSelectedBrand() {
+            if (isPickup()) return { id: PICKUP_ID, name: '高雄面交', label: PICKUP_LABEL, maxGoods: 0, tiers: [{ min: 0, fee: 0 }] };
             if (window.shopShippingBrand) return window.shopShippingBrand(shopSelectedBrandId());
             var id = shopSelectedBrandId();
             return id === 'seveneleven'
@@ -399,6 +541,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             return maxGoods > 0 && productSubtotal > maxGoods ? maxGoods : 0;
         }
         function storePickupText() {
+            if (isPickup()) return pickupSummaryText();
             var brand = shopSelectedBrand();
             var storeName = (document.getElementById('store-name') && document.getElementById('store-name').value || '').trim();
             var storeNo = (document.getElementById('store-no') && document.getElementById('store-no').value || '').trim();
@@ -453,6 +596,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                     shippingBrand: shopSelectedBrandId(),
                     storeName: document.getElementById('store-name') ? document.getElementById('store-name').value : '',
                     storeNo: document.getElementById('store-no') ? document.getElementById('store-no').value : '',
+                    lineName: document.getElementById('line-name') ? document.getElementById('line-name').value : '',
                     paymentMethod: selectedPaymentMethod()
                 }));
             } catch (e) {}
@@ -469,6 +613,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             if (p.email) document.getElementById('email').value = p.email;
             if (p.storeName && document.getElementById('store-name')) document.getElementById('store-name').value = p.storeName;
             if (p.storeNo && document.getElementById('store-no')) document.getElementById('store-no').value = p.storeNo;
+            if (p.lineName && document.getElementById('line-name')) document.getElementById('line-name').value = p.lineName;
             if (p.shippingBrand) {
                 var brandInput = document.querySelector('input[name="shipping_brand"][value="' + p.shippingBrand + '"]');
                 if (brandInput) brandInput.checked = true;
@@ -485,6 +630,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
 
         function renderCart() {
             syncStoreLookupLink();
+            syncPickupUI();
             const container = document.getElementById('cart-items');
             container.innerHTML = '';
             productSubtotal = 0;
@@ -541,7 +687,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             } else if (window.shopOrdersPaused && window.shopOrdersPaused()) {
                 document.getElementById('submit-btn').disabled = true;
                 document.getElementById('submit-btn').classList.add('bg-stone-300', 'cursor-not-allowed');
-            } else if (productSubtotal < cfgEarly.minOrder) {
+            } else if (productSubtotal < minOrderFor(cfgEarly)) {
                 document.getElementById('submit-btn').disabled = true;
                 document.getElementById('submit-btn').classList.add('bg-stone-300', 'cursor-not-allowed');
             } else if (orderSubmitPending) {
@@ -554,9 +700,9 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
 
             const cfg = shopCfg();
             var brand = shopSelectedBrand();
-            var quote = shopCfgQuote(productSubtotal, brand.id);
-            var tiers = shopCfgTiers(brand.id);
-            var baseFee = tiers.length ? tiers[0].fee : cfg.shippingFee;
+            var quote = isPickup() ? { fee: 0, next: null } : shopCfgQuote(productSubtotal, brand.id);
+            var tiers = isPickup() ? [{ min: 0, fee: 0 }] : shopCfgTiers(brand.id);
+            var baseFee = isPickup() ? 0 : (tiers.length ? tiers[0].fee : cfg.shippingFee);
             shippingFee = quote.fee;
             var feeLabel = document.getElementById('shipping-fee-label');
             if (feeLabel) feeLabel.textContent = (brand.label || '冷凍店取') + '運費：';
@@ -566,7 +712,9 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 document.getElementById('shipping-fee-text').innerText = `NT$ ${shippingFee}`;
             }
             var tipEl = document.getElementById('free-shipping-tip');
-            if (productSubtotal < cfg.minOrder) {
+            if (isPickup()) {
+                tipEl.innerHTML = '高雄面交自取免運費，無最低消費';
+            } else if (productSubtotal < cfg.minOrder) {
                 tipEl.innerHTML = window.shopMinOrderTipHtml
                     ? window.shopMinOrderTipHtml(productSubtotal, cfg.minOrder)
                     : ('還差 <span class="font-semibold" style="color:#92400e">NT$ ' + Math.max(Math.ceil(cfg.minOrder - productSubtotal), 1) + '</span> 才能結帳唷（最低消費 NT$ ' + cfg.minOrder + '）');
@@ -628,7 +776,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 bulkTip.innerText='您的訂購數量較大，屬於大宗/企業訂單。為了保障您的權益與確認出貨檔期，請直接透過網站下方聯絡方式聯繫我們由專人為您服務！';
             } else {bulkTip.classList.add('hidden');}
             const cod=document.getElementById('cod-option');
-            if(productSubtotal>cfg.codLimit){
+            if(isPickup() || productSubtotal>cfg.codLimit){
                 cod.style.display='none';
                 document.querySelector('input[value="轉帳匯款"]').checked=true;
             } else {cod.style.display='flex';}
@@ -659,13 +807,6 @@ document.getElementById('subtotal-price').innerText = productSubtotal;
             }
         }
 
-        function copyAccount() {
-            const accountNum = document.getElementById('bank-account-num').innerText;
-            navigator.clipboard.writeText(accountNum).then(() => {
-                alert('已成功複製帳號：' + accountNum);
-            });
-        }
-
         function selectedPaymentMethod() {
             var checked = document.querySelector('input[name="payment_method"]:checked');
             return checked ? checked.value : '轉帳匯款';
@@ -677,7 +818,7 @@ document.getElementById('subtotal-price').innerText = productSubtotal;
             var isTransfer = (method || selectedPaymentMethod()) === '轉帳匯款';
             transferInfo.style.display = isTransfer ? 'flex' : 'none';
             transferInfo.setAttribute('aria-hidden', isTransfer ? 'false' : 'true');
-            lastFiveInput.required = isTransfer;
+            lastFiveInput.required = false; // 匯款帳號改由確認信提供，下單時不要求末五碼（匯款後在 paid.html 回報）
             lastFiveInput.disabled = !isTransfer;
         }
 
@@ -753,16 +894,17 @@ function submitOrder(event) {
                 alert('❌ 請選擇取貨超商（全家或 7-11）');
                 return;
             }
-            if (!storeName) {
+            if (!isPickup() && !storeName) {
                 alert('❌ 請填寫門市名稱');
                 if (storeNameEl) storeNameEl.focus();
                 return;
             }
-            if (!storeNo) {
+            if (!isPickup() && !storeNo) {
                 alert('❌ 請填寫門市店號');
                 if (storeNoEl) storeNoEl.focus();
                 return;
             }
+            if (isPickup() && !validatePickup()) return;
             var overMax = brandOverGoodsLimit();
             if (overMax) {
                 alert('❌ ' + shopSelectedBrand().name + ' 冷凍店取的商品金額上限為 ' + moneyPlain(overMax) + '。請改選全家，或減少購物車金額後再下單。');
@@ -771,7 +913,7 @@ function submitOrder(event) {
 
             if(!document.getElementById('not-robot').checked){alert('請勾選我不是機器人');return;}
             const cfg = shopCfg();
-            if (productSubtotal < cfg.minOrder) {
+            if (productSubtotal < minOrderFor(cfg)) {
                 alert('還差 NT$ ' + Math.max(Math.ceil(cfg.minOrder - productSubtotal), 1) + ' 才能結帳唷（最低消費 NT$ ' + cfg.minOrder + '）');
                 return;
             }
@@ -797,8 +939,13 @@ function submitOrder(event) {
                 }
             }
             var pickupBrand = shopSelectedBrand();
-            orderDetailsText += `${pickupBrand.label}運費：NT$ ${shippingFee}\n`;
-            orderDetailsText += `取貨門市：${storeName}（店號 ${storeNo}）\n`;
+            if (isPickup()) {
+                orderDetailsText += PICKUP_LABEL + '（免運）運費：NT$ 0\n';
+                orderDetailsText += '取貨方式：' + pickupSummaryText() + '\n';
+            } else {
+                orderDetailsText += pickupBrand.label + '運費：NT$ ' + shippingFee + '\n';
+                orderDetailsText += '取貨門市：' + storeName + '（店號 ' + storeNo + '）\n';
+            }
 
             // 組合完整的店取字串傳給原本的 customer_address，後台與信件仍讀這個欄位
             const fullCombinedAddress = storePickupText();
@@ -809,6 +956,7 @@ function submitOrder(event) {
             if (checkedPayment) {
                 paymentMethodValue = checkedPayment.value;
             }
+            if (isPickup()) paymentMethodValue = "轉帳匯款"; // 面交自取一律銀行轉帳
 
             // 1. 先處理過濾邏輯：移除 (約 XXXg)
             var rawDetails = orderDetailsText; // 這是你原本的原始資料
@@ -816,13 +964,15 @@ function submitOrder(event) {
 
             var lastFiveValue = paymentMethodValue === "轉帳匯款" ? (document.getElementById('account_last_five').value || "") : "";
             var paidNoticeBlock = "";
+            var paidUrl = "";
             if (paymentMethodValue.indexOf("轉帳") !== -1) {
-                var paidUrl = "https://poponew.github.io/paid.html?order=" + encodeURIComponent(orderId)
+                paidUrl = "https://poponew.github.io/paid.html?order=" + encodeURIComponent(orderId)
                     + "&phone=" + encodeURIComponent(phoneValue)
                     + "&five=" + encodeURIComponent(lastFiveValue.replace(/\D/g, "").slice(-5));
                 paidNoticeBlock =
                     '<p style="margin:0 0 12px;"><a href="' + paidUrl + '" target="_blank" style="display:block;width:100%;box-sizing:border-box;padding:12px 16px;background:#b45309;color:#fffbeb;text-decoration:none;border-radius:12px;font-size:15px;font-weight:700;text-align:center;">我已匯款，通知店家</a></p>'
-                    + '<p style="margin:0;font-size:13px;color:#9a3412;line-height:1.6;">這只是通知店家「我已匯款」，還要等對完帳才算出貨。</p>';
+                    + '<p style="margin:0 0 8px;font-size:13px;color:#9a3412;line-height:1.6;">這只是通知店家「我已匯款」，還要等對完帳才算出貨。</p>'
+                    + '<p style="margin:0;font-size:12px;color:#9a3412;line-height:1.6;word-break:break-all;">若按鈕無法點擊，請複製此連結到瀏覽器開啟：<br><a href="' + paidUrl + '" target="_blank" style="color:#92400e;">' + paidUrl + '</a></p>';
             }
 
             // 2. 設定 EmailJS 的參數 (order_details 改用過濾後的 cleanDetails)
@@ -832,13 +982,15 @@ function submitOrder(event) {
                 customer_address: fullCombinedAddress, 
                 customer_email: document.getElementById('email').value,
                 payment_method: paymentMethodValue === "貨到付款" ? "取貨付款" : paymentMethodValue,
-                account_last_five: lastFiveValue || "取貨付款",
+                account_last_five: lastFiveValue || (paymentMethodValue === "轉帳匯款" ? "尚未回報" : "取貨付款"),
                 customer_note: document.getElementById('note').value || "無",
                 order_details: cleanDetails, // 使用過濾後的版本！
                 total_price: productSubtotal + shippingFee,
                 order_id: orderId,
                 admin_email: "hi.poponew@gmail.com",
-                paid_notice_block: paidNoticeBlock
+                paid_notice_block: paidNoticeBlock,
+                paid_url: paidUrl || "取貨付款免回報",
+                delivery_method: isPickup() ? "高雄面交自取（免運）" : (pickupBrand.label + "（台灣本島）")
             };
 
             // 3. 最後執行 EmailJS 發信，並觸發同步 Google 表單
@@ -916,6 +1068,10 @@ function submitOrder(event) {
             var idEl = document.getElementById('success-order-id');
             if (idEl) idEl.innerText = orderId || '';
             document.getElementById('custom-alert-modal').classList.remove('hidden');
+            var bankNote = document.getElementById('success-bank-note');
+            if (bankNote) bankNote.style.display = selectedPaymentMethod() === '轉帳匯款' ? '' : 'none';
+            var pickupNote = document.getElementById('success-pickup-note');
+            if (pickupNote) pickupNote.style.display = isPickup() ? '' : 'none';
             var purchaseItems = [];
             for (var pid in cart) {
                 if (!Object.prototype.hasOwnProperty.call(cart, pid)) continue;
@@ -928,7 +1084,7 @@ function submitOrder(event) {
             var purchaseValue = productSubtotal + shippingFee;
             localStorage.removeItem('poponew_cart');
             if (window.fbq) fbq("track", "Purchase", { value: purchaseValue, currency: "TWD" });
-            if (typeof gtag === "function") gtag("event", "purchase", { transaction_id: String(orderId || ""), value: purchaseValue, shipping: shippingFee, shipping_brand: shopSelectedBrandId(), currency: "TWD", items: purchaseItems });
+            if (typeof gtag === "function") gtag("event", "purchase", { transaction_id: String(orderId || ""), value: purchaseValue, shipping: shippingFee, shipping_brand: shopSelectedBrandId(), shipping_tier: shopSelectedBrand().label, currency: "TWD", items: purchaseItems });
         }
 
         // 點擊我知道了，關閉彈出視窗並回首頁
@@ -942,7 +1098,7 @@ function submitOrder(event) {
         syncShippingBrandCards();
         syncStoreLookupLink();
         togglePaymentInfo(selectedPaymentMethod());
-        ['name', 'phone', 'email', 'store-name', 'store-no'].forEach(function(id) {
+        ['name', 'phone', 'email', 'store-name', 'store-no', 'line-name'].forEach(function(id) {
             var el = document.getElementById(id);
             if (el) {
                 el.addEventListener('change', saveCustomerProfile);
@@ -975,6 +1131,8 @@ function submitOrder(event) {
                 感謝您的訂購。日後請到「訂單查詢」，<span class="font-bold text-amber-800">輸入手機號碼或訂單編號</span>即可查看對帳與出貨狀態。
             </p>
             <p class="text-stone-400 text-xs mb-3">訂單編號（客服對單用）：<span id="success-order-id" class="font-mono"></span></p>
+            <p id="success-pickup-note" class="text-sm leading-relaxed mb-3" style="display:none;background:#fef3c7;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:8px 12px;text-align:left">面交提醒：請完成銀行轉帳後才算預約成功；請務必加入官方 LINE，方便連絡面交事宜。</p>
+            <p id="success-bank-note" class="text-sm leading-relaxed mb-3" style="display:none;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:12px;padding:8px 12px;text-align:left">🏦 匯款帳號已寄至您的 Email 訂單確認信，請依信內資訊完成轉帳，轉帳後再按信內「我已匯款，通知店家」按鈕回報。</p>
             <p class="text-stone-500 text-sm leading-relaxed mb-5">
                 💡 訂購確認信已寄出；若沒收到，請到<span class="text-red-500 font-extrabold text-base mx-0.5 underline decoration-2">垃圾郵件</span>看看唷！
             </p>

@@ -703,7 +703,7 @@ function ruleSyncFaqHtml(html) {
                 }, 'faq.html 的運費分級清單', 2);
                 var family = r.brands && r.brands.familymart;
                 var seven = r.brands && r.brands.seveneleven;
-                var shipText = '為了保持甜點的新鮮美味，全店改以全家、7-11 低溫冷凍店取，不提供宅配與常溫寄送。請在訂單填寫門市名稱與店號。全店滿 ' + money(r.free) + ' 免運。全家冷凍店取：' + brandPlain(family) + '。7-11冷凍店取：' + brandPlain(seven) + '；商品金額以 ' + money(r.sevenMax) + ' 為上限。滿 ' + money(r.min) + ' 就能下單，小份量也能輕鬆嘗鮮。冷凍店取運費我們幫您分擔一部分。目前僅限本島店取，不寄離島。';
+                var shipText = '為了保持甜點的新鮮美味，全店改以全家、7-11 低溫冷凍店取，不提供宅配與常溫寄送。請在訂單填寫門市名稱與店號。全店滿 ' + money(r.free) + ' 免運。全家冷凍店取：' + brandPlain(family) + '。7-11冷凍店取：' + brandPlain(seven) + '；商品金額以 ' + money(r.sevenMax) + ' 為上限。超商店取滿 ' + money(r.min) + ' 就能下單，小份量也能輕鬆嘗鮮。冷凍店取運費我們幫您分擔一部分。高雄也可選擇「高雄面交自取」（免運）：地點在金弘笙汽車百貨門口（高雄市三民區九如一路501號），免運費、無最低消費，限銀行轉帳；預約日期最早隔天起，時段為 13:00–15:00、15:00–18:00、18:00–20:00，急單可於官方 LINE 詢問。目前僅限本島店取，不寄離島。';
                 html = ruleReplaceCount(html, /為了保持甜點的新鮮美味，(?:全店一律使用低溫冷凍宅配，目前不提供超商取貨或常溫寄送。|全店改以全家、7-11 低溫冷凍店取，不提供宅配與常溫寄送。請在訂單填寫門市名稱與店號。)全店滿 NT\$[\d,]+ 免運。.*?目前僅(?:配送本島，不寄離島|限本島店取，不寄離島)。/, function() {
                     return shipText;
                 }, 'faq.html 結構化資料的運費說明', 1);
@@ -898,6 +898,14 @@ function syncKeepShippingCopy(html) {
                 if (out.indexOf(pair[0]) >= 0) out = out.split(pair[0]).join(pair[1]);
             });
             out = out.replace(/<li\b[^>]*>(?:(?!<\/li>)[\s\S])*?(?:若商品為送禮配送|若商品為送禮取貨|送禮訂單請另留|送禮訂單提醒：)(?:(?!<\/li>)[\s\S])*?<\/li>/g, '');
+            if (out.indexOf('高雄面交自取') < 0) {
+                out = out.replace('，不提供宅配與常溫寄送。僅限台灣本島，暫不寄離島', '（另提供「高雄面交自取」），不提供宅配與常溫寄送。超商店取僅限台灣本島，暫不寄離島');
+                var pickupShipAt = out.indexOf('配送方式與運費');
+                var pickupLiEnd = pickupShipAt >= 0 ? out.indexOf('</li>', pickupShipAt) : -1;
+                if (pickupLiEnd >= 0) {
+                    out = out.slice(0, pickupLiEnd + 5) + '<li dir="ltr" style="list-style-type:disc;" aria-level="1"><p dir="ltr" style="line-height:1.38;margin-top:0pt;margin-bottom:0pt;" role="presentation"><span style="font-weight:700;">高雄面交自取（免運）：</span><span style="font-weight:400;"> 地點為金弘笙汽車百貨門口（高雄市三民區九如一路501號）；免運費、無最低消費，限銀行轉帳（完成轉帳後才算預約成功）。預約日期最早隔天起，可選時段 13:00–15:00、15:00–18:00、18:00–20:00，急單可於官方 LINE（@534euhut）詢問。司康、軟餅乾、鬆餅等烘焙類可選擇取貨前預先加熱（巴斯克、生乳捲等需冷藏／冷凍品項不提供加熱）。請務必加入官方 LINE（@534euhut），方便連絡面交事宜。</span></p></li>' + out.slice(pickupLiEnd + 5);
+                }
+            }
             return out;
         }
 
@@ -1509,6 +1517,9 @@ function shopDiscountHelpersJs() {
                 '        if (floor < 0) floor = 0;',
                 '        return { n: n, floor: floor, below: floor > 0 && n < floor, gap: Math.max(Math.ceil(floor - n), 0) };',
                 '    }',
+                '    function shopPickupTipHtml() {',
+                '        return "<span style=\\"display:block;margin-top:2px\\">📍 高雄另可選「面交自取」（免運、無最低消費）</span>";',
+                '    }',
                 '    window.shopMinOrderTipHtml = function (subtotal, minOrder) {',
                 '        var st = shopMinOrderState(subtotal, minOrder);',
                 '        var gap = Math.max(st.gap, 1);',
@@ -1519,9 +1530,9 @@ function shopDiscountHelpersJs() {
                 '        var tip = document.getElementById("free-shipping-tip");',
                 '        if (tip) {',
                 '            if (st.below) {',
-                '                tip.innerHTML = window.shopMinOrderTipHtml(st.n, st.floor);',
+                '                tip.innerHTML = window.shopMinOrderTipHtml(st.n, st.floor) + shopPickupTipHtml();',
                 '            } else if (window.shopShippingTipHtml) {',
-                '                tip.innerHTML = window.shopShippingTipHtml(st.n, st.floor);',
+                '                tip.innerHTML = window.shopShippingTipHtml(st.n, st.floor) + shopPickupTipHtml();',
                 '            }',
                 '        }',
                 '        shopBrandLogoCss();',

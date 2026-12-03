@@ -536,6 +536,9 @@ window.shopSettings = {
         if (floor < 0) floor = 0;
         return { n: n, floor: floor, below: floor > 0 && n < floor, gap: Math.max(Math.ceil(floor - n), 0) };
     }
+    function shopPickupTipHtml() {
+        return "<span style=\"display:block;margin-top:2px\">📍 高雄另可選「面交自取」（免運、無最低消費）</span>";
+    }
     window.shopMinOrderTipHtml = function (subtotal, minOrder) {
         var st = shopMinOrderState(subtotal, minOrder);
         var gap = Math.max(st.gap, 1);
@@ -546,9 +549,9 @@ window.shopSettings = {
         var tip = document.getElementById("free-shipping-tip");
         if (tip) {
             if (st.below) {
-                tip.innerHTML = window.shopMinOrderTipHtml(st.n, st.floor);
+                tip.innerHTML = window.shopMinOrderTipHtml(st.n, st.floor) + shopPickupTipHtml();
             } else if (window.shopShippingTipHtml) {
-                tip.innerHTML = window.shopShippingTipHtml(st.n, st.floor);
+                tip.innerHTML = window.shopShippingTipHtml(st.n, st.floor) + shopPickupTipHtml();
             }
         }
         shopBrandLogoCss();
