@@ -58,6 +58,9 @@ window.shopSettings = {
         }
     },
     "sevenMax": 2000,
+    "homeDeliveryFee": 200,
+    "homeDeliveryFree": 1500,
+    "homeDeliveryEnabled": false,
     "minOrder": 299,
     "codLimit": 2000,
     "bulkOrder": 5000,
@@ -544,12 +547,18 @@ window.shopSettings = {
         var gap = Math.max(st.gap, 1);
         return "還差 <span class=\"font-semibold\" style=\"color:#92400e\">NT$ " + gap + "</span> 才能結帳唷（最低消費 NT$ " + st.floor + "）";
     };
+    function shopMinOrderBarHintHtml(st) {
+        var gap = Math.max(st.gap, 1);
+        var s = window.shopSettings || {};
+        var home = s.homeDeliveryEnabled === true || s.homeDeliveryEnabled === "true";
+        return (home ? "超商店取／冷凍宅配" : "超商冷凍店取") + "還差 <span class=\"font-semibold\" style=\"color:#92400e\">NT$ " + gap + "</span> 才達最低消費 NT$ " + st.floor + "，仍可先前往購物車";
+    }
     window.shopSyncMinOrderBar = function (subtotal, minOrder) {
         var st = shopMinOrderState(subtotal, minOrder);
         var tip = document.getElementById("free-shipping-tip");
         if (tip) {
             if (st.below) {
-                tip.innerHTML = window.shopMinOrderTipHtml(st.n, st.floor) + shopPickupTipHtml();
+                tip.innerHTML = shopMinOrderBarHintHtml(st) + shopPickupTipHtml();
             } else if (window.shopShippingTipHtml) {
                 tip.innerHTML = window.shopShippingTipHtml(st.n, st.floor) + shopPickupTipHtml();
             }
@@ -562,16 +571,10 @@ window.shopSettings = {
         document.querySelectorAll("button").forEach(function (btn) {
             var oc = btn.getAttribute("onclick") || "";
             if (oc.indexOf("saveToCartAndGo") === -1 && String(btn.textContent || "").indexOf("前往結帳") === -1) return;
-            if (st.below) {
-                btn.disabled = true;
-                btn.setAttribute("aria-disabled", "true");
-                btn.classList.add("shop-checkout-min");
-            } else {
-                btn.classList.remove("shop-checkout-min");
-                if (!paused) {
-                    btn.disabled = false;
-                    btn.removeAttribute("aria-disabled");
-                }
+            btn.classList.remove("shop-checkout-min");
+            if (!paused) {
+                btn.disabled = false;
+                btn.removeAttribute("aria-disabled");
             }
         });
     };

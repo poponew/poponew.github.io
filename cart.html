@@ -40,6 +40,16 @@
 .cart-unit-price { font-size: 13px; }
 .shipping-brand-card { border: 1px solid #e7e5e4; background: #fafaf9; border-radius: 0.75rem; }
         .store-lookup-link .shop-brand-logo { height: 16px; width: auto; margin: 0 0.3em 0 0; vertical-align: -0.2em; }
+        .store-tip-wrap { position: relative; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-width: 100%; }
+        .store-tip-btn { flex: 0 0 auto; width: 18px; height: 18px; padding: 0; border: 1px solid #d6d3d1; border-radius: 999px; background: #fafaf9; color: #78716c; font-size: 11px; line-height: 16px; cursor: help; }
+        .store-tip-btn:hover, .store-tip-btn:focus { border-color: #b45309; color: #92400e; background: #fffbeb; outline: none; }
+        .store-tip-bubble { display: none; position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; width: max-content; max-width: min(18rem, calc(100vw - 3rem)); padding: 8px 10px; background: #1c1917; color: #fff; font-size: 12px; line-height: 1.6; border-radius: 8px; box-shadow: 0 6px 16px rgba(28,25,23,.18); }
+        .store-tip-bubble::before { content: ""; position: absolute; left: 16px; top: -6px; border: 6px solid transparent; border-bottom-color: #1c1917; border-top-width: 0; }
+        @media (hover: hover) and (pointer: fine) {
+            .store-tip-wrap.is-tipped:hover .store-tip-bubble,
+            .store-tip-wrap.is-tipped:focus-within .store-tip-bubble { display: block; }
+        }
+        .store-tip-wrap.is-open .store-tip-bubble { display: block; }
 .shipping-brand-card.is-selected { border-color: #f6d38b; background: #fffbeb; }
 </style>
 <!-- Meta Pixel Code -->
@@ -110,8 +120,9 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-medium text-stone-600 mb-1">姓名 <span class="text-red-500">*</span></label>
-                    <input type="text" id="name" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base">
+                    <label class="block text-sm font-medium text-stone-600 mb-1" for="name">姓名 <span class="text-red-500">*</span></label>
+                    <input type="text" id="name" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="請填寫真實姓名" aria-describedby="name-hint" autocomplete="name">
+                    <p id="name-hint" class="text-xs text-stone-500 leading-relaxed" style="margin:6px 0 0">請填寫真實姓名（超商取件需與證件相符）</p>
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-stone-600 mb-1">手機號碼 <span class="text-red-500">*</span></label>
@@ -125,19 +136,27 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                     ⚠️ 超商目前僅限台灣本島冷凍店取，暫不開放離島區域，亦無常溫寄送，敬請見諒。
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <label class="shipping-brand-card is-selected flex flex-col gap-1 p-3 cursor-pointer transition">
+                    <label id="card-familymart" class="shipping-brand-card is-selected flex flex-col gap-1 p-3 cursor-pointer transition">
                         <span class="flex items-center gap-2">
                             <input type="radio" name="shipping_brand" value="familymart" checked class="w-4 h-4 text-amber-700" onchange="onShippingBrandChange()">
                             <span class="text-sm font-semibold text-stone-700 inline-flex items-center"><img class="shop-brand-logo" src="images/icons/familymart.svg" alt="全家" aria-label="全家" height="22">冷凍店取</span>
                         </span>
                         <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="familymart-fee-hint">未滿 NT$499 為 NT$75，滿 NT$499 為 NT$50，滿 NT$888 免運</span>
                     </label>
-                    <label class="shipping-brand-card flex flex-col gap-1 p-3 cursor-pointer transition">
+                    <label id="card-seveneleven" class="shipping-brand-card flex flex-col gap-1 p-3 cursor-pointer transition">
                         <span class="flex items-center gap-2">
                             <input type="radio" name="shipping_brand" value="seveneleven" class="w-4 h-4 text-amber-700" onchange="onShippingBrandChange()">
                             <span class="text-sm font-semibold text-stone-700 inline-flex items-center"><img class="shop-brand-logo" src="images/icons/711.svg" alt="7-11" aria-label="7-11" height="22">冷凍店取</span>
                         </span>
                         <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="seveneleven-fee-hint">未滿 NT$499 為 NT$95，滿 NT$499 為 NT$65，滿 NT$888 免運。商品金額以 NT$2,000 為上限。</span>
+                    </label>
+                    <label id="card-homefrozen" class="shipping-brand-card flex flex-col gap-1 p-3 cursor-pointer transition" style="grid-column:1 / -1">
+                        <span class="flex items-center gap-2">
+                            <input type="radio" name="shipping_brand" value="homefrozen" class="w-4 h-4 text-amber-700" onchange="onShippingBrandChange()">
+                            <span class="text-sm font-semibold text-stone-700 inline-flex items-center">🚚 冷凍宅配（黑貓）</span>
+                        </span>
+                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="homefrozen-fee-hint">運費 NT$200，滿 NT$1,500 免運，僅配送台灣本島，<span class="font-semibold" style="color:#92400e">限銀行轉帳</span></span>
+                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="homefrozen-holiday-note">遇連假期間配送時間無法保證，可能需約 2～3 天送達；如需指定到貨日，請在備註填寫。</span>
                     </label>
                     <label class="shipping-brand-card flex flex-col gap-1 p-3 cursor-pointer transition" style="grid-column:1 / -1">
                         <span class="flex items-center gap-2">
@@ -153,13 +172,29 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                     <div>
                         <label class="block text-sm font-medium text-stone-600 mb-1">門市名稱 <span class="text-red-500">*</span></label>
                         <input type="text" id="store-name" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="請填寫門市店名" autocomplete="off">
-                        <a id="store-lookup-link" style="margin-top:10px;font-size:13px" class="store-lookup-link inline-flex items-center font-medium text-amber-700 hover:text-amber-800 hover:underline underline-offset-2" href="https://www.family.com.tw/Marketing/zh/Map" target="_blank" rel="noopener" aria-label="查詢全家門市名稱與店號"><img class="shop-brand-logo" src="images/icons/familymart.svg" alt="" width="14" height="14" aria-hidden="true">查詢全家門市名稱與店號</a>
+                        <div class="store-tip-wrap" id="store-frozen-wrap">
+                            <a id="store-frozen-link" style="font-size:13px" class="store-lookup-link inline-flex items-center font-medium text-amber-700 hover:text-amber-800 hover:underline underline-offset-2" href="https://family.map.com.tw/famiport/storeAddressFreeze.aspx" target="_blank" rel="noopener" aria-label="查詢有冷凍服務的全家門市">❄️ 查詢有冷凍服務的門市</a>
+                            <button type="button" id="store-frozen-tip-btn" class="store-tip-btn" hidden aria-label="查詢說明" aria-expanded="false">?</button>
+                            <span id="store-frozen-tip-bubble" class="store-tip-bubble" role="tooltip" hidden></span>
+                        </div>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-stone-600 mb-1">門市店號 <span class="text-red-500">*</span></label>
                         <input type="text" id="store-no" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="請填寫門市店號" autocomplete="off">
                     </div>
                 </div>
+                <label class="flex items-start gap-2 cursor-pointer select-none text-sm text-stone-700" style="margin-top:10px">
+                    <input type="checkbox" id="store-frozen-confirm" class="w-4 h-4 text-amber-700" style="margin-top:3px;flex:0 0 auto">
+                    <span>我已確認此門市有提供冷凍店到店取件 <span class="text-red-500">*</span></span>
+                </label>
+                </div>
+                <div id="home-fields" style="display:none">
+                    <div>
+                        <label class="block text-sm font-medium text-stone-600 mb-1" for="home-address">收件地址 <span class="text-red-500">*</span></label>
+                        <input type="text" id="home-address" class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="縣市＋鄉鎮區＋路街＋門牌號碼" autocomplete="street-address">
+                        <p class="text-xs text-stone-500 leading-relaxed" style="margin:6px 0 0">收件人與電話為上方填寫的姓名、手機號碼。僅配送台灣本島（不含離島）。</p>
+                    </div>
+                    <div style="margin-top:10px;background:#fef3c7;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.75">預計完成匯款後 3～5 個工作天內出貨（整顆巴斯克約 5～7 個工作天），黑貓本島約隔日送達。</div>
                 </div>
                 <div id="pickup-fields" style="display:none">
                     <div style="display:flex;flex-direction:column;gap:14px">
@@ -233,6 +268,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                         <span>取貨付款</span>
                     </label>
                 </div>
+                <div id="store-pickup-note" style="display:none;margin:0.2rem 0 0.6rem;background:#fef3c7;border:1px solid #fde68a;color:#78350f;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.7"></div>
 
                 <div id="transfer-info" class="bg-white rounded-lg border border-stone-100 text-xs text-stone-600" style="padding:0.6rem 0.75rem;display:flex;flex-direction:column;gap:0.5rem;">
                     <div style="background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7">
@@ -430,7 +466,22 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             return /^[A-Za-z0-9._-]+\.html$/.test(page) ? page : '';
         }
 
-        let cart = JSON.parse(localStorage.getItem('poponew_cart')) || {};
+        function readStoredCart() {
+            try {
+                var raw = JSON.parse(localStorage.getItem('poponew_cart') || '{}');
+                if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+                var out = {};
+                for (var k in raw) {
+                    if (!Object.prototype.hasOwnProperty.call(raw, k)) continue;
+                    var q = parseInt(raw[k], 10);
+                    if (q > 0) out[k] = Math.min(q, 20);
+                }
+                return out;
+            } catch (e) {
+                return {};
+            }
+        }
+        let cart = readStoredCart();
         let productSubtotal = 0;
         let shippingFee = shopCfg().shippingFee;
 
@@ -439,6 +490,115 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         var PICKUP_PLACE_LINE = '面交自取｜金弘笙九如店（九如一路501號）';
         function isPickup() {
             return shopSelectedBrandId() === PICKUP_ID;
+        }
+        var HOME_ID = 'homefrozen';
+        var HOME_LABEL = '冷凍宅配（黑貓）';
+        function homeEnabled() {
+            var v = (window.shopSettings || {}).homeDeliveryEnabled;
+            return v === true || v === 'true' || v === 1 || v === '1';
+        }
+        var OFFSHORE_RE = /(澎湖|金門|連江|馬祖|南竿|北竿|東引|東莒|綠島|蘭嶼|琉球鄉|小琉球|七美|望安)/;
+        function homeFeeBase() {
+            var v = parseInt((window.shopSettings || {}).homeDeliveryFee, 10);
+            return (isFinite(v) && v >= 0) ? v : 200;
+        }
+        function homeFreeAt() {
+            var v = parseInt((window.shopSettings || {}).homeDeliveryFree, 10);
+            if (isFinite(v) && v >= 0) return v;
+            return 1500;
+        }
+        function homeQuote(subtotal) {
+            var n = parseInt(subtotal, 10) || 0;
+            if (n < 0) n = 0;
+            var fee = homeFeeBase();
+            var freeAt = homeFreeAt();
+            if (freeAt > 0 && n >= freeAt) return { fee: 0, next: null };
+            return { fee: fee, next: freeAt > 0 ? { min: freeAt, fee: 0 } : null };
+        }
+        function homeTiers() {
+            var rows = [{ min: 0, fee: homeFeeBase() }];
+            if (homeFreeAt() > 0) rows.push({ min: homeFreeAt(), fee: 0 });
+            return rows;
+        }
+        function syncHomeFeeHint() {
+            var el = document.getElementById('homefrozen-fee-hint');
+            if (!el) return;
+            el.innerHTML = '運費 ' + moneyPlain(homeFeeBase()) + '，滿 ' + moneyPlain(homeFreeAt()) + ' 免運，僅配送台灣本島，<span class="font-semibold" style="color:#92400e">限銀行轉帳</span>';
+        }
+        function brandChecked() {
+            return !!document.querySelector('input[name="shipping_brand"]:checked');
+        }
+        function isHomeDelivery() {
+            return homeEnabled() && brandChecked() && shopSelectedBrandId() === HOME_ID;
+        }
+        function isStoreBrand() {
+            var id = shopSelectedBrandId();
+            return brandChecked() && (id === 'familymart' || id === 'seveneleven');
+        }
+        function syncDeliveryOptionsUI() {
+            var reset = false;
+            var homeOn = homeEnabled();
+            var homeCard = document.getElementById('card-homefrozen');
+            var homeInput = document.querySelector('input[name="shipping_brand"][value="' + HOME_ID + '"]');
+            if (homeCard) homeCard.style.display = homeOn ? '' : 'none';
+            if (homeInput) {
+                homeInput.disabled = !homeOn;
+                if (!homeOn && homeInput.checked) {
+                    homeInput.checked = false;
+                    reset = true;
+                }
+            }
+            if (reset) syncShippingBrandCards();
+        }
+        function storePickupNoteText(isCod) {
+            var id = shopSelectedBrandId();
+            var name = id === 'seveneleven' ? '7-11' : '全家';
+            var days = id === 'seveneleven' ? 4 : 5;
+            if (isCod) return '包裹到店會收到簡訊，請於' + name + ' ' + days + ' 天內到店，報取件人姓名與手機後三碼，現金付款取貨；取件人姓名需與證件相符。';
+            return '包裹到店會收到簡訊，請於' + name + ' ' + days + ' 天內到店，報取件人姓名與手機後三碼取貨，店員可能請您出示證件；取件人姓名需與證件相符。';
+        }
+        function syncStorePickupNote() {
+            var el = document.getElementById('store-pickup-note');
+            if (!el) return;
+            if (!isStoreBrand()) {
+                el.style.display = 'none';
+                return;
+            }
+            el.textContent = '📦 ' + storePickupNoteText(selectedPaymentMethod() === '貨到付款');
+            el.style.display = '';
+        }
+        function shippingNoticeBlock(isCod) {
+            var box = '<div style="margin:0;padding:8px 10px;background-color:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;line-height:1.55;color:#78350f;">';
+            if (isHomeDelivery()) return box + '<b>🚚 冷凍宅配（黑貓）</b><br>預計完成匯款後 3～5 個工作天內出貨（整顆巴斯克約 5～7 個工作天），黑貓本島約隔日送達。僅配送台灣本島。<br>遇連假期間配送時間無法保證，可能需約 2～3 天送達；如需指定到貨日，請在備註填寫。</div>';
+            if (isStoreBrand()) return box + '<b>📦 取貨提醒</b><br>' + storePickupNoteText(isCod) + '</div>';
+            return '';
+        }
+        function homeAddressValue() {
+            var el = document.getElementById('home-address');
+            return el ? String(el.value || '').trim() : '';
+        }
+        function homeSummaryText() {
+            return HOME_LABEL + '｜' + homeAddressValue();
+        }
+        function validateHomeDelivery() {
+            var el = document.getElementById('home-address');
+            var addr = homeAddressValue();
+            if (!addr) {
+                alert('❌ 請填寫冷凍宅配的收件地址');
+                if (el) el.focus();
+                return false;
+            }
+            if (addr.length < 8 || !/[縣市]/.test(addr) || !/\d/.test(addr)) {
+                alert('❌ 請填寫完整收件地址（縣市＋鄉鎮區＋路街＋門牌號碼）');
+                if (el) el.focus();
+                return false;
+            }
+            if (OFFSHORE_RE.test(addr)) {
+                alert('❌ 冷凍宅配僅配送台灣本島，暫不寄離島');
+                if (el) el.focus();
+                return false;
+            }
+            return true;
         }
         function minOrderFor(cfg) {
             return isPickup() ? 0 : cfg.minOrder;
@@ -464,14 +624,20 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         }
         function syncPickupUI() {
             var on = isPickup();
+            var home = isHomeDelivery();
+            var store = isStoreBrand();
             var storeFields = document.getElementById('store-fields');
-            if (storeFields) storeFields.style.display = on ? 'none' : '';
+            if (storeFields) storeFields.style.display = store ? '' : 'none';
             var storeNote = document.getElementById('store-limit-note');
-            if (storeNote) storeNote.style.display = on ? 'none' : '';
+            if (storeNote) storeNote.style.display = store ? '' : 'none';
             ['store-name', 'store-no'].forEach(function (id) {
                 var el = document.getElementById(id);
-                if (el) el.required = !on;
+                if (el) el.required = store;
             });
+            var homeBox = document.getElementById('home-fields');
+            if (homeBox) homeBox.style.display = home ? '' : 'none';
+            var homeAddr = document.getElementById('home-address');
+            if (homeAddr) homeAddr.required = home;
             var box = document.getElementById('pickup-fields');
             if (box) box.style.display = on ? '' : 'none';
             ['line-name', 'pickup-date', 'pickup-time'].forEach(function (id) {
@@ -485,10 +651,15 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 if (dateEl.value && dateEl.value < minDate) dateEl.value = '';
             }
             var codHint = document.getElementById('cod-limit-hint');
-            if (codHint) codHint.style.display = on ? 'none' : '';
+            if (codHint) codHint.style.display = (on || home) ? 'none' : '';
             var payNote = document.getElementById('pickup-pay-note');
-            if (payNote) payNote.style.display = on ? '' : 'none';
-            if (on) {
+            if (payNote) {
+                payNote.style.display = (on || home) ? '' : 'none';
+                payNote.textContent = home
+                    ? '冷凍宅配僅提供銀行轉帳，匯款帳號會寄到您的 Email 訂單確認信。'
+                    : '高雄面交自取僅提供銀行轉帳，請於轉帳完成後送出訂單。';
+            }
+            if (on || home) {
                 var transfer = document.querySelector('input[name="payment_method"][value="轉帳匯款"]');
                 if (transfer) transfer.checked = true;
                 togglePaymentInfo('轉帳匯款');
@@ -524,6 +695,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         }
         function shopSelectedBrand() {
             if (isPickup()) return { id: PICKUP_ID, name: '高雄面交', label: PICKUP_LABEL, maxGoods: 0, tiers: [{ min: 0, fee: 0 }] };
+            if (isHomeDelivery()) return { id: HOME_ID, name: '冷凍宅配', label: HOME_LABEL, maxGoods: 0, tiers: homeTiers() };
             if (window.shopShippingBrand) return window.shopShippingBrand(shopSelectedBrandId());
             var id = shopSelectedBrandId();
             return id === 'seveneleven'
@@ -542,6 +714,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         }
         function storePickupText() {
             if (isPickup()) return pickupSummaryText();
+            if (isHomeDelivery()) return homeSummaryText();
             var brand = shopSelectedBrand();
             var storeName = (document.getElementById('store-name') && document.getElementById('store-name').value || '').trim();
             var storeNo = (document.getElementById('store-no') && document.getElementById('store-no').value || '').trim();
@@ -557,29 +730,96 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 else card.classList.remove('is-selected');
             });
         }
-        function syncStoreLookupLink() {
-            var link = document.getElementById('store-lookup-link');
-            if (!link) return;
-            var id = shopSelectedBrandId();
-            var maps = {
-                familymart: { href: 'https://www.family.com.tw/Marketing/zh/Map', label: '查詢全家門市名稱與店號', icon: 'images/icons/familymart.svg', alt: '全家' },
-                seveneleven: { href: 'https://emap.pcsc.com.tw/', label: '查詢 7-11 門市名稱與店號', icon: 'images/icons/711.svg', alt: '7-11' }
-            };
-            var map = maps[id] || maps.familymart;
-            if (!id) {
-                link.hidden = true;
-                link.removeAttribute('href');
-                link.innerHTML = '';
-                return;
+        var STORE_FROZEN_TIP = {
+            seveneleven: '進入 7-11 電子地圖後，請在左側勾選「冷凍交貨便」篩選門市。'
+        };
+        function setStoreFrozenTip(tip) {
+            var wrap = document.getElementById('store-frozen-wrap');
+            var link = document.getElementById('store-frozen-link');
+            var btn = document.getElementById('store-frozen-tip-btn');
+            var bubble = document.getElementById('store-frozen-tip-bubble');
+            var has = !!tip;
+            if (link) {
+                if (has) link.setAttribute('title', tip);
+                else link.removeAttribute('title');
+                if (has) link.setAttribute('aria-describedby', 'store-frozen-tip-bubble');
+                else link.removeAttribute('aria-describedby');
             }
-            link.hidden = false;
-            link.href = map.href;
-            link.target = '_blank';
-            link.rel = 'noopener';
-            link.setAttribute('aria-label', map.label);
-            link.innerHTML = '<img class="shop-brand-logo" src="' + map.icon + '" alt="" width="14" height="14" aria-hidden="true">' + map.label;
+            if (bubble) {
+                bubble.textContent = tip || '';
+                bubble.hidden = !has;
+            }
+            if (btn) {
+                btn.hidden = !has;
+                btn.setAttribute('aria-expanded', 'false');
+            }
+            if (wrap) {
+                wrap.classList.toggle('is-tipped', has);
+                wrap.classList.remove('is-open');
+            }
+        }
+        function bindStoreFrozenTip() {
+            var wrap = document.getElementById('store-frozen-wrap');
+            var link = document.getElementById('store-frozen-link');
+            var btn = document.getElementById('store-frozen-tip-btn');
+            if (!wrap || wrap._tipBound) return;
+            wrap._tipBound = true;
+            // 桌面 CSS 提示與原生 title 錯開，避免同時出現兩個框
+            if (link) {
+                link.addEventListener('pointerenter', function (e) {
+                    if (e.pointerType === 'mouse' && link.getAttribute('title')) {
+                        link._savedTitle = link.getAttribute('title');
+                        link.removeAttribute('title');
+                    }
+                });
+                link.addEventListener('pointerleave', function () {
+                    if (link._savedTitle && !link.getAttribute('title')) link.setAttribute('title', link._savedTitle);
+                });
+            }
+            if (btn) {
+                btn.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var open = !wrap.classList.contains('is-open');
+                    wrap.classList.toggle('is-open', open);
+                    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+            }
+            document.addEventListener('click', function (e) {
+                if (!wrap.classList.contains('is-open')) return;
+                if (wrap.contains(e.target)) return;
+                wrap.classList.remove('is-open');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            });
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Escape' || !wrap.classList.contains('is-open')) return;
+                wrap.classList.remove('is-open');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            });
+        }
+        function syncStoreLookupLink() {
+            var id = shopSelectedBrandId();
+            var frozenMaps = {
+                familymart: { href: 'https://family.map.com.tw/famiport/storeAddressFreeze.aspx', label: '查詢有冷凍服務的全家門市' },
+                seveneleven: { href: 'https://emap.pcsc.com.tw/', label: '查詢有冷凍服務的 7-11 門市' }
+            };
+            var frozenLink = document.getElementById('store-frozen-link');
+            var wrap = document.getElementById('store-frozen-wrap');
+            bindStoreFrozenTip();
+            if (frozenLink) {
+                var fm = frozenMaps[id] || frozenMaps.familymart;
+                frozenLink.href = fm.href;
+                frozenLink.target = '_blank';
+                frozenLink.rel = 'noopener';
+                frozenLink.setAttribute('aria-label', fm.label);
+                frozenLink.hidden = !isStoreBrand();
+            }
+            if (wrap) wrap.hidden = !isStoreBrand();
+            setStoreFrozenTip(isStoreBrand() ? (STORE_FROZEN_TIP[id] || '') : '');
         }
         function onShippingBrandChange() {
+            var frozenConfirm = document.getElementById('store-frozen-confirm');
+            if (frozenConfirm) frozenConfirm.checked = false;
             syncShippingBrandCards();
             syncStoreLookupLink();
             saveCustomerProfile();
@@ -597,6 +837,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                     storeName: document.getElementById('store-name') ? document.getElementById('store-name').value : '',
                     storeNo: document.getElementById('store-no') ? document.getElementById('store-no').value : '',
                     lineName: document.getElementById('line-name') ? document.getElementById('line-name').value : '',
+                    homeAddress: homeAddressValue(),
                     paymentMethod: selectedPaymentMethod()
                 }));
             } catch (e) {}
@@ -614,6 +855,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             if (p.storeName && document.getElementById('store-name')) document.getElementById('store-name').value = p.storeName;
             if (p.storeNo && document.getElementById('store-no')) document.getElementById('store-no').value = p.storeNo;
             if (p.lineName && document.getElementById('line-name')) document.getElementById('line-name').value = p.lineName;
+            if (p.homeAddress && document.getElementById('home-address')) document.getElementById('home-address').value = p.homeAddress;
             if (p.shippingBrand) {
                 var brandInput = document.querySelector('input[name="shipping_brand"][value="' + p.shippingBrand + '"]');
                 if (brandInput) brandInput.checked = true;
@@ -629,6 +871,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         }
 
         function renderCart() {
+            syncDeliveryOptionsUI();
             syncStoreLookupLink();
             syncPickupUI();
             const container = document.getElementById('cart-items');
@@ -700,13 +943,18 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
 
             const cfg = shopCfg();
             var brand = shopSelectedBrand();
-            var quote = isPickup() ? { fee: 0, next: null } : shopCfgQuote(productSubtotal, brand.id);
-            var tiers = isPickup() ? [{ min: 0, fee: 0 }] : shopCfgTiers(brand.id);
-            var baseFee = isPickup() ? 0 : (tiers.length ? tiers[0].fee : cfg.shippingFee);
+            var noBrand = !brandChecked();
+            var home = isHomeDelivery();
+            syncHomeFeeHint();
+            var quote = (isPickup() || noBrand) ? { fee: 0, next: null } : (home ? homeQuote(productSubtotal) : shopCfgQuote(productSubtotal, brand.id));
+            var tiers = isPickup() ? [{ min: 0, fee: 0 }] : (home ? homeTiers() : shopCfgTiers(brand.id));
+            var baseFee = (isPickup() || noBrand) ? 0 : (tiers.length ? tiers[0].fee : cfg.shippingFee);
             shippingFee = quote.fee;
             var feeLabel = document.getElementById('shipping-fee-label');
-            if (feeLabel) feeLabel.textContent = (brand.label || '冷凍店取') + '運費：';
-            if (hasItems && shippingFee <= 0) {
+            if (feeLabel) feeLabel.textContent = noBrand ? '運費：' : ((brand.label || '冷凍店取') + '運費：');
+            if (noBrand) {
+                document.getElementById('shipping-fee-text').innerText = '請選擇取貨方式';
+            } else if (hasItems && shippingFee <= 0) {
                 document.getElementById('shipping-fee-text').innerHTML = `<span class="font-bold" style="color:#44403c">🎉 免運費</span>`;
             } else {
                 document.getElementById('shipping-fee-text').innerText = `NT$ ${shippingFee}`;
@@ -718,6 +966,16 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 tipEl.innerHTML = window.shopMinOrderTipHtml
                     ? window.shopMinOrderTipHtml(productSubtotal, cfg.minOrder)
                     : ('還差 <span class="font-semibold" style="color:#92400e">NT$ ' + Math.max(Math.ceil(cfg.minOrder - productSubtotal), 1) + '</span> 才能結帳唷（最低消費 NT$ ' + cfg.minOrder + '）');
+            } else if (noBrand) {
+                tipEl.innerHTML = '請選擇取貨方式';
+            } else if (home) {
+                if (quote.fee <= 0) {
+                    tipEl.innerHTML = '已享免運費唷！';
+                } else if (quote.next && quote.next.fee <= 0) {
+                    tipEl.innerHTML = '冷凍宅配 ' + moneyPlain(homeFeeBase()) + '，滿 ' + moneyPlain(homeFreeAt()) + ' 免運，再買 NT$ ' + (quote.next.min - productSubtotal) + ' 元即享免運費唷！';
+                } else {
+                    tipEl.innerHTML = '冷凍宅配 ' + moneyPlain(homeFeeBase()) + '，僅配送台灣本島，限銀行轉帳';
+                }
             } else {
                 tipEl.innerHTML = window.shopShippingTipHtml
                     ? window.shopShippingTipHtml(productSubtotal, cfg.minOrder, brand.id)
@@ -776,7 +1034,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 bulkTip.innerText='您的訂購數量較大，屬於大宗/企業訂單。為了保障您的權益與確認出貨檔期，請直接透過網站下方聯絡方式聯繫我們由專人為您服務！';
             } else {bulkTip.classList.add('hidden');}
             const cod=document.getElementById('cod-option');
-            if(isPickup() || productSubtotal>cfg.codLimit){
+            if(isPickup() || isHomeDelivery() || productSubtotal>=cfg.codLimit){
                 cod.style.display='none';
                 document.querySelector('input[value="轉帳匯款"]').checked=true;
             } else {cod.style.display='flex';}
@@ -820,6 +1078,7 @@ document.getElementById('subtotal-price').innerText = productSubtotal;
             transferInfo.setAttribute('aria-hidden', isTransfer ? 'false' : 'true');
             lastFiveInput.required = false; // 匯款帳號改由確認信提供，下單時不要求末五碼（匯款後在 paid.html 回報）
             lastFiveInput.disabled = !isTransfer;
+            syncStorePickupNote();
         }
 
         function makeOrderId() {
@@ -840,7 +1099,30 @@ document.getElementById('subtotal-price').innerText = productSubtotal;
 
         var orderSubmitPending = false;
         var ORDER_SUBMIT_BTN_TEXT = "確認送出訂單";
-        var ORDER_SUBMIT_ERROR_MSG = "訂單送出失敗，請稍後再試，或直接透過 LINE 官方帳號 @534euhut 聯繫我們";
+        var ORDER_SUBMIT_ERROR_MSG = "訂單送出失敗，請稍後再按一次「確認送出訂單」（內容沒改就會沿用同一個訂單編號，不會重複下單），或直接透過 LINE 官方帳號 @534euhut 聯繫我們";
+        var EMAILJS_TIMEOUT_MS = 15000;
+        var PENDING_ORDER_KEY = 'poponew_pending_order';
+        var PENDING_ORDER_TTL_MS = 6 * 60 * 60 * 1000;
+        var orderEmailIssue = false;
+        function pendingOrderSignature(parts) {
+            try { return JSON.stringify(parts) + '|' + JSON.stringify(cart); } catch (e) { return String(Date.now()); }
+        }
+        function readPendingOrder() {
+            try {
+                var p = JSON.parse(localStorage.getItem(PENDING_ORDER_KEY) || 'null');
+                if (!p || typeof p !== 'object' || !p.id || !p.sig) return null;
+                if (!(Date.now() - (parseInt(p.ts, 10) || 0) < PENDING_ORDER_TTL_MS)) return null;
+                return p;
+            } catch (e) {
+                return null;
+            }
+        }
+        function writePendingOrder(p) {
+            try { localStorage.setItem(PENDING_ORDER_KEY, JSON.stringify(p)); } catch (e) {}
+        }
+        function clearPendingOrder() {
+            try { localStorage.removeItem(PENDING_ORDER_KEY); } catch (e) {}
+        }
 
         function resetOrderSubmitButton() {
             orderSubmitPending = false;
@@ -890,21 +1172,30 @@ function submitOrder(event) {
             var storeNoEl = document.getElementById('store-no');
             var storeName = storeNameEl ? storeNameEl.value.trim() : '';
             var storeNo = storeNoEl ? storeNoEl.value.trim() : '';
-            if (!shopSelectedBrandId()) {
-                alert('❌ 請選擇取貨超商（全家或 7-11）');
+            if (!brandChecked()) {
+                alert('❌ 請選擇取貨方式');
                 return;
             }
-            if (!isPickup() && !storeName) {
+            if (isStoreBrand() && !storeName) {
                 alert('❌ 請填寫門市名稱');
                 if (storeNameEl) storeNameEl.focus();
                 return;
             }
-            if (!isPickup() && !storeNo) {
+            if (isStoreBrand() && !storeNo) {
                 alert('❌ 請填寫門市店號');
                 if (storeNoEl) storeNoEl.focus();
                 return;
             }
+            if (isStoreBrand()) {
+                var frozenConfirmEl = document.getElementById('store-frozen-confirm');
+                if (!frozenConfirmEl || !frozenConfirmEl.checked) {
+                    alert('❌ 請先查詢並確認門市有提供冷凍店到店取件，再勾選「我已確認此門市有提供冷凍店到店取件」');
+                    if (frozenConfirmEl) frozenConfirmEl.focus();
+                    return;
+                }
+            }
             if (isPickup() && !validatePickup()) return;
+            if (isHomeDelivery() && !validateHomeDelivery()) return;
             var overMax = brandOverGoodsLimit();
             if (overMax) {
                 alert('❌ ' + shopSelectedBrand().name + ' 冷凍店取的商品金額上限為 ' + moneyPlain(overMax) + '。請改選全家，或減少購物車金額後再下單。');
@@ -918,7 +1209,6 @@ function submitOrder(event) {
                 return;
             }
             saveCustomerProfile();
-            const orderId = makeOrderId();
             const submitBtn = document.getElementById('submit-btn');
             orderSubmitPending = true;
             submitBtn.disabled = true;
@@ -942,6 +1232,9 @@ function submitOrder(event) {
             if (isPickup()) {
                 orderDetailsText += PICKUP_LABEL + '（免運）運費：NT$ 0\n';
                 orderDetailsText += '取貨方式：' + pickupSummaryText() + '\n';
+            } else if (isHomeDelivery()) {
+                orderDetailsText += HOME_LABEL + '運費：NT$ ' + shippingFee + '\n';
+                orderDetailsText += '收件地址：' + homeAddressValue() + '\n';
             } else {
                 orderDetailsText += pickupBrand.label + '運費：NT$ ' + shippingFee + '\n';
                 orderDetailsText += '取貨門市：' + storeName + '（店號 ' + storeNo + '）\n';
@@ -956,13 +1249,32 @@ function submitOrder(event) {
             if (checkedPayment) {
                 paymentMethodValue = checkedPayment.value;
             }
-            if (isPickup()) paymentMethodValue = "轉帳匯款"; // 面交自取一律銀行轉帳
+            if (isPickup() || isHomeDelivery()) paymentMethodValue = "轉帳匯款"; // 面交自取、冷凍宅配一律銀行轉帳
 
             // 1. 先處理過濾邏輯：移除 (約 XXXg)
             var rawDetails = orderDetailsText; // 這是你原本的原始資料
             var cleanDetails = rawDetails.replace(/\s*\(約\s*\d+g\)/g, "");
 
             var lastFiveValue = paymentMethodValue === "轉帳匯款" ? (document.getElementById('account_last_five').value || "") : "";
+            // 同一份訂單內容重送時沿用同一個訂單編號，後端會用訂單編號擋重複
+            var pendingSig = pendingOrderSignature([
+                phoneValue,
+                document.getElementById('name').value,
+                document.getElementById('email').value,
+                fullCombinedAddress,
+                paymentMethodValue,
+                lastFiveValue,
+                document.getElementById('note').value || '',
+                cleanDetails,
+                productSubtotal + shippingFee
+            ]);
+            var pendingOrder = readPendingOrder();
+            if (!pendingOrder || pendingOrder.sig !== pendingSig) {
+                pendingOrder = { id: makeOrderId(), sig: pendingSig, ts: Date.now(), emailSent: false };
+            }
+            pendingOrder.ts = Date.now();
+            writePendingOrder(pendingOrder);
+            const orderId = pendingOrder.id;
             var paidNoticeBlock = "";
             var paidUrl = "";
             if (paymentMethodValue.indexOf("轉帳") !== -1) {
@@ -990,19 +1302,39 @@ function submitOrder(event) {
                 admin_email: "hi.poponew@gmail.com",
                 paid_notice_block: paidNoticeBlock,
                 paid_url: paidUrl || "取貨付款免回報",
-                delivery_method: isPickup() ? "高雄面交自取（免運）" : (pickupBrand.label + "（台灣本島）")
+                delivery_method: isPickup() ? "高雄面交自取（免運）" : (isHomeDelivery() ? (HOME_LABEL + "（僅台灣本島）") : (pickupBrand.label + "（台灣本島）")),
+                shipping_notice_block: shippingNoticeBlock(paymentMethodValue === "貨到付款")
             };
 
-            // 3. 最後執行 EmailJS 發信，並觸發同步 Google 表單
-            emailjs.send('service_urrdjuh', 'template_tlon58x', templateParams)
-                .then(function() {
-                    // 信件發送成功後，默默將資料丟進 Google 表單 (試算表)
-                    // 這裡如果你希望寫入試算表的資料也不要重量，也可以傳 cleanDetails 進去
-                    sendToGoogleSheets(templateParams);
-                }, function(error) {
-                    console.error("EmailJS發送失敗:", error);
-                    sendToGoogleSheets(templateParams);
-                });
+            // 3. 最後執行 EmailJS 發信（最多等 15 秒），再同步 Google 試算表
+            orderEmailIssue = false;
+            if (pendingOrder.emailSent) {
+                // 上一次已寄出確認信、只是寫入試算表失敗：不重寄信，直接重送試算表
+                sendToGoogleSheets(templateParams);
+                return;
+            }
+            var emailSettled = false;
+            function afterEmail(ok, error) {
+                if (emailSettled) return;
+                emailSettled = true;
+                clearTimeout(emailTimer);
+                if (ok) {
+                    pendingOrder.emailSent = true;
+                    writePendingOrder(pendingOrder);
+                } else {
+                    orderEmailIssue = true;
+                    console.error("EmailJS發送失敗或逾時:", error);
+                }
+                sendToGoogleSheets(templateParams);
+            }
+            var emailTimer = setTimeout(function() { afterEmail(false, 'timeout'); }, EMAILJS_TIMEOUT_MS);
+            try {
+                if (!window.emailjs || typeof window.emailjs.send !== 'function') throw new Error('emailjs not loaded');
+                Promise.resolve(window.emailjs.send('service_urrdjuh', 'template_tlon58x', templateParams))
+                    .then(function() { afterEmail(true); }, function(error) { afterEmail(false, error); });
+            } catch (error) {
+                afterEmail(false, error);
+            }
         }
 
 // 🚀 最終部署版：透過 Google Apps Script 雲端中轉站同步
@@ -1072,6 +1404,11 @@ function submitOrder(event) {
             if (bankNote) bankNote.style.display = selectedPaymentMethod() === '轉帳匯款' ? '' : 'none';
             var pickupNote = document.getElementById('success-pickup-note');
             if (pickupNote) pickupNote.style.display = isPickup() ? '' : 'none';
+            var emailWarn = document.getElementById('success-email-warn');
+            if (emailWarn) emailWarn.style.display = orderEmailIssue ? '' : 'none';
+            var emailOk = document.getElementById('success-email-ok');
+            if (emailOk) emailOk.style.display = orderEmailIssue ? 'none' : '';
+            clearPendingOrder();
             var purchaseItems = [];
             for (var pid in cart) {
                 if (!Object.prototype.hasOwnProperty.call(cart, pid)) continue;
@@ -1098,7 +1435,7 @@ function submitOrder(event) {
         syncShippingBrandCards();
         syncStoreLookupLink();
         togglePaymentInfo(selectedPaymentMethod());
-        ['name', 'phone', 'email', 'store-name', 'store-no', 'line-name'].forEach(function(id) {
+        ['name', 'phone', 'email', 'store-name', 'store-no', 'line-name', 'home-address'].forEach(function(id) {
             var el = document.getElementById(id);
             if (el) {
                 el.addEventListener('change', saveCustomerProfile);
@@ -1108,16 +1445,16 @@ function submitOrder(event) {
         renderCart();
         window.poponewRefreshCart = function(stored) {
             if (stored) cart = stored;
-            else cart = JSON.parse(localStorage.getItem('poponew_cart')) || {};
+            else cart = readStoredCart();
             renderCart();
         };
         window.addEventListener("pageshow", function() {
-            cart = JSON.parse(localStorage.getItem('poponew_cart')) || {};
+            cart = readStoredCart();
             renderCart();
         });
         document.addEventListener("visibilitychange", function() {
             if (document.visibilityState === "visible") {
-                cart = JSON.parse(localStorage.getItem('poponew_cart')) || {};
+                cart = readStoredCart();
                 renderCart();
             }
         });
@@ -1128,12 +1465,13 @@ function submitOrder(event) {
             <div class="text-4xl mb-3">🎉</div>
             <h3 class="text-lg font-bold text-stone-800 mb-2">您的訂單已成功送出！</h3>
             <p class="text-stone-600 text-sm leading-relaxed mb-3">
-                感謝您的訂購。日後請到「訂單查詢」，<span class="font-bold text-amber-800">輸入手機號碼或訂單編號</span>即可查看對帳與出貨狀態。
+                感謝您的訂購。日後請到「訂單查詢」，<span class="font-bold text-amber-800">輸入訂單編號與手機號碼</span>即可查看對帳與出貨狀態。
             </p>
             <p class="text-stone-400 text-xs mb-3">訂單編號（客服對單用）：<span id="success-order-id" class="font-mono"></span></p>
             <p id="success-pickup-note" class="text-sm leading-relaxed mb-3" style="display:none;background:#fef3c7;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:8px 12px;text-align:left">面交提醒：請完成銀行轉帳後才算預約成功；請務必加入官方 LINE，方便連絡面交事宜。</p>
             <p id="success-bank-note" class="text-sm leading-relaxed mb-3" style="display:none;background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:12px;padding:8px 12px;text-align:left">🏦 匯款帳號已寄至您的 Email 訂單確認信，請依信內資訊完成轉帳，轉帳後再按信內「我已匯款，通知店家」按鈕回報。</p>
-            <p class="text-stone-500 text-sm leading-relaxed mb-5">
+            <p id="success-email-warn" class="text-sm leading-relaxed mb-3" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#991b1b;border-radius:12px;padding:8px 12px;text-align:left">⚠️ 訂單已收到，但訂購確認信可能沒有寄出。請截圖保存上方訂單編號，並透過官方 LINE（@534euhut）告知我們，我們會提供匯款資訊與訂單明細。</p>
+            <p id="success-email-ok" class="text-stone-500 text-sm leading-relaxed mb-5">
                 💡 訂購確認信已寄出；若沒收到，請到<span class="text-red-500 font-extrabold text-base mx-0.5 underline decoration-2">垃圾郵件</span>看看唷！
             </p>
             <button onclick="closeModalAndGoHome()" class="w-full h-11 bg-amber-700 hover:bg-amber-800 text-white font-medium rounded-xl transition shadow-md text-sm active:scale-95">

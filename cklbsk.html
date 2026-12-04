@@ -13,9 +13,11 @@
     </script>
     <title>雙重巧克力巴斯克線上訂購 - Poponew手作甜點</title>
     <meta name="description" content="雙重巧克力巴斯克。#雙重巧克力的巴斯克饗宴 今天的午茶時光，獻給這枚「70% 軟心可可巴斯克」。 為了追求更極致的濃郁感，我們這次挑戰了日本名店的配方。不同於市面上常見的簡單做法…｜Poponew手作甜點">
+    <link rel="canonical" href="https://poponew.github.io/cklbsk.html">
     <meta property="og:site_name" content="Poponew手作甜點">
     <meta property="og:locale" content="zh_TW">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://poponew.github.io/cklbsk.html">
     <meta property="og:title" content="雙重巧克力巴斯克線上訂購 - Poponew手作甜點">
     <meta property="og:description" content="雙重巧克力巴斯克。#雙重巧克力的巴斯克饗宴 今天的午茶時光，獻給這枚「70% 軟心可可巴斯克」。 為了追求更極致的濃郁感，我們這次挑戰了日本名店的配方。不同於市面上常見的簡單做法…｜Poponew手作甜點">
     <meta property="og:image" content="https://poponew.github.io/images/og/cklbsk.jpg">
@@ -170,7 +172,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
     <p class="font-zoom text-center text-stone-400 text-[10px] md:text-[11px] py-6">Copyright &copy; 2026 Poponew. All rights reserved.</p>
     <script>
         function shop() { var s = window.shopSettings || {}; return { shippingFee: parseInt(s.shippingFee,10)||75, freeShipping: parseInt(s.freeShipping,10)||888, minOrder: parseInt(s.minOrder,10)||299, codLimit: parseInt(s.codLimit,10)||2000, bulkOrder: parseInt(s.bulkOrder,10)||5000 }; }
-        var cart = JSON.parse(localStorage.getItem("poponew_cart")) || {};
+        function readStoredCart() { try { var raw = JSON.parse(localStorage.getItem("poponew_cart") || "{}"); if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {}; var out = {}; for (var k in raw) { if (!Object.prototype.hasOwnProperty.call(raw, k)) continue; var q = parseInt(raw[k], 10); if (q > 0) out[k] = Math.min(q, 20); } return out; } catch (e) { return {}; } }
+        var cart = readStoredCart();
         var container = document.getElementById("cookie-list");
         if (container && !container.querySelector("[data-product-id]")) {
         window.products.forEach(function(p) {
@@ -212,8 +215,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 ga4Track("add_to_cart", { currency: "TWD", value: unit * added, items: [{ item_id: String(id), item_name: pname, price: unit, quantity: added }] });
             }
         }
-        function calculatePageTotal() { var cfg = shop(); var entireCartTotal = 0; for (var id in cart) { entireCartTotal += (window.shopSalePrice ? window.shopSalePrice(window.allProductsLookup[id] || 0, window.shopSaleLookup && window.shopSaleLookup[id]) : (window.allProductsLookup[id] || 0)) * cart[id]; } document.getElementById("entire-cart-total").innerText = entireCartTotal; var tipElement = document.getElementById("free-shipping-tip"); tipElement.innerText = window.shopShippingTip ? window.shopShippingTip(entireCartTotal, cfg.minOrder) : ("⚠️ 本商店最低結帳金額為 NT$ " + cfg.minOrder + " 元唷！"); var bulkTip = document.getElementById("bulk-order-tip"); if (bulkTip) { if (entireCartTotal > cfg.bulkOrder) { bulkTip.classList.remove("hidden"); bulkTip.innerText = "您的訂購數量較大，屬於大宗/企業訂單。為了保障您的權益與確認出貨檔期，請直接透過網站下方聯絡方式聯繫我們由專人為您服務！"; } else { bulkTip.classList.add("hidden"); bulkTip.innerText = ""; } } var codTip = document.getElementById("cod-limit-tip"); if (codTip) { if (entireCartTotal > cfg.codLimit) { codTip.classList.remove("hidden"); codTip.innerText = "訂單滿 NT$ " + cfg.codLimit.toLocaleString() + " 僅提供銀行轉帳匯款唷！"; } else { codTip.classList.add("hidden"); codTip.innerText = ""; } } }
-        function saveToCartAndGo() { var cfg = shop(); var entireCartTotal = 0; for (var id in cart) { entireCartTotal += (window.shopSalePrice ? window.shopSalePrice(window.allProductsLookup[id] || 0, window.shopSaleLookup && window.shopSaleLookup[id]) : (window.allProductsLookup[id] || 0)) * cart[id]; } if (entireCartTotal === 0) { alert("您目前尚未選擇任何數量唷！"); return; } if (entireCartTotal < cfg.minOrder) { alert("還差 NT$ " + Math.max(Math.ceil(cfg.minOrder - entireCartTotal), 1) + " 才能結帳唷（最低消費 NT$ " + cfg.minOrder + "）"); return; } localStorage.setItem("poponew_cart", JSON.stringify(cart));
+        function calculatePageTotal() { var cfg = shop(); var entireCartTotal = 0; for (var id in cart) { entireCartTotal += (window.shopSalePrice ? window.shopSalePrice(window.allProductsLookup[id] || 0, window.shopSaleLookup && window.shopSaleLookup[id]) : (window.allProductsLookup[id] || 0)) * cart[id]; } document.getElementById("entire-cart-total").innerText = entireCartTotal; var tipElement = document.getElementById("free-shipping-tip"); tipElement.innerText = window.shopShippingTip ? window.shopShippingTip(entireCartTotal, cfg.minOrder) : ("⚠️ 本商店最低結帳金額為 NT$ " + cfg.minOrder + " 元唷！"); var bulkTip = document.getElementById("bulk-order-tip"); if (bulkTip) { if (entireCartTotal > cfg.bulkOrder) { bulkTip.classList.remove("hidden"); bulkTip.innerText = "您的訂購數量較大，屬於大宗/企業訂單。為了保障您的權益與確認出貨檔期，請直接透過網站下方聯絡方式聯繫我們由專人為您服務！"; } else { bulkTip.classList.add("hidden"); bulkTip.innerText = ""; } } var codTip = document.getElementById("cod-limit-tip"); if (codTip) { if (entireCartTotal >= cfg.codLimit) { codTip.classList.remove("hidden"); codTip.innerText = "訂單滿 NT$ " + cfg.codLimit.toLocaleString() + " 僅提供銀行轉帳匯款唷！"; } else { codTip.classList.add("hidden"); codTip.innerText = ""; } } }
+        function saveToCartAndGo() { var cfg = shop(); var entireCartTotal = 0; for (var id in cart) { entireCartTotal += (window.shopSalePrice ? window.shopSalePrice(window.allProductsLookup[id] || 0, window.shopSaleLookup && window.shopSaleLookup[id]) : (window.allProductsLookup[id] || 0)) * cart[id]; } if (entireCartTotal === 0) { alert("您目前尚未選擇任何數量唷！"); return; } localStorage.setItem("poponew_cart", JSON.stringify(cart));
             // Meta Pixel
             if (window.fbq) fbq("track", "InitiateCheckout", { value: entireCartTotal, currency: "TWD" });
             ga4Track("begin_checkout", { currency: "TWD", value: entireCartTotal, items: ga4CartItems(cart) });
@@ -222,7 +225,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         calculatePageTotal(); updateCartCount();
         (function trackViewItem() { if (typeof gtag !== "function" || !window.products || !window.products.length) return; var items = []; var total = 0; for (var vi = 0; vi < window.products.length; vi++) { var vp = window.products[vi]; var unit = ga4UnitPrice(vp.id); items.push({ item_id: String(vp.id), item_name: vp.name || "", price: unit, quantity: 1 }); total += unit; } gtag("event", "view_item", { currency: "TWD", value: total, items: items }); })();
         window.addEventListener("pagehide", function() { localStorage.setItem("poponew_cart", JSON.stringify(cart)); });
-        window.addEventListener("pageshow", function() { cart = JSON.parse(localStorage.getItem("poponew_cart")) || {}; if (window.products) { window.products.forEach(function(p) { var input = document.getElementById("qty-" + p.id); if (input) input.value = cart[p.id] || 0; }); } calculatePageTotal(); updateCartCount(); if (window.syncFlavorLightboxQty) window.syncFlavorLightboxQty(); });
+        window.addEventListener("pageshow", function() { cart = readStoredCart(); if (window.products) { window.products.forEach(function(p) { var input = document.getElementById("qty-" + p.id); if (input) input.value = cart[p.id] || 0; }); } calculatePageTotal(); updateCartCount(); if (window.syncFlavorLightboxQty) window.syncFlavorLightboxQty(); });
         (function() {
             var imgEl = document.getElementById("product-gallery-img");
             var prevBtn = document.getElementById("product-gallery-prev");

@@ -13,9 +13,11 @@
     </script>
     <title>Poponew手作甜點｜手工司康、巴斯克、美式軟餅乾、生乳捲、比利時鬆餅、布朗尼</title>
     <meta name="description" content="Poponew手作甜點提供手工司康、巴斯克乳酪蛋糕與餅乾。全店滿 NT$ 888 免運。">
+    <link rel="canonical" href="https://poponew.github.io/">
     <meta property="og:site_name" content="Poponew手作甜點">
     <meta property="og:locale" content="zh_TW">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://poponew.github.io/">
     <meta property="og:title" content="Poponew手作甜點｜手工司康、巴斯克、美式軟餅乾、生乳捲、比利時鬆餅、布朗尼">
     <meta property="og:description" content="Poponew手作甜點提供手工司康、巴斯克乳酪蛋糕與餅乾。全店滿 NT$ 888 免運。">
     <meta property="og:image" content="https://poponew.github.io/og-image.jpg">
@@ -1008,7 +1010,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         });
 
         function updateCartCount() {
-            let cart = JSON.parse(localStorage.getItem("poponew_cart")) || {};
+            let cart = (function () { try { var c = JSON.parse(localStorage.getItem("poponew_cart") || "{}"); return (c && typeof c === "object" && !Array.isArray(c)) ? c : {}; } catch (e) { return {}; } })();
             const count = Object.values(cart).reduce((sum, qty) => sum + qty, 0);
             document.getElementById("cart-count").innerText = count;
         }

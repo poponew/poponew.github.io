@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MMGS0E58FW"></script>
     <script>
@@ -12,12 +13,12 @@
         gtag('config', 'G-MMGS0E58FW');
     </script>
     <title>訂單狀況查詢 - Poponew手作甜點</title>
-    <meta name="description" content="查詢 Poponew手作甜點訂單對帳與出貨狀態，請輸入手機號碼或訂單編號。">
+    <meta name="description" content="查詢 Poponew手作甜點訂單對帳與出貨狀態，請輸入訂單編號與訂購時的手機號碼。">
     <meta property="og:site_name" content="Poponew手作甜點">
     <meta property="og:locale" content="zh_TW">
     <meta property="og:type" content="website">
     <meta property="og:title" content="訂單狀況查詢 - Poponew手作甜點">
-    <meta property="og:description" content="查詢 Poponew手作甜點訂單對帳與出貨狀態，請輸入手機號碼或訂單編號。">
+    <meta property="og:description" content="查詢 Poponew手作甜點訂單對帳與出貨狀態，請輸入訂單編號與訂購時的手機號碼。">
     <meta property="og:image" content="https://poponew.github.io/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -29,8 +30,7 @@
 <style>
     @font-face {
         font-family: "poponew";
-        src: url("fonts/poponew.woff2") format("woff2"),
-             url("fonts/poponew.ttf") format("truetype");
+        src: url("fonts/poponew.woff2") format("woff2");
         font-weight: bold;
         font-style: normal;
         font-display: swap;
@@ -137,18 +137,25 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
     <!-- 頁頭標題 (恢復乾淨無按鈕衝突) -->
     <header class="text-center py-6 px-4 bg-white rounded-2xl shadow-sm border border-stone-100 mb-6">
         <h1 class="text-3xl font-extrabold text-amber-800 tracking-wider">🔍 訂單進度查詢</h1>
-        <p class="text-stone-500 mt-2 text-sm px-4">請輸入「手機號碼」或「訂單編號」即可查看對帳與出貨狀態</p>
+        <p class="text-stone-500 mt-2 text-sm px-4">請輸入「訂單編號」與「訂購時的手機號碼」即可查看對帳與出貨狀態</p>
     </header>
 
         <!-- 搜尋表單區塊 -->
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 mb-6">
             <form onsubmit="searchOrder(event)" class="space-y-4">
                 <div>
-                    <label class="block text-sm font-medium text-stone-700 mb-1">手機或訂單編號</label>
-                    <input type="text" id="search-query" placeholder="例如：0987430896 或 P10235841" required
+                    <label for="search-order-id" class="block text-sm font-medium text-stone-700 mb-1">訂單編號</label>
+                    <input type="text" id="search-order-id" placeholder="例如：P12041234（在訂購確認信裡）" required
                         class="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base"
-                        autocomplete="tel">
+                        autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
                 </div>
+                <div>
+                    <label for="search-phone" class="block text-sm font-medium text-stone-700 mb-1">訂購時的手機號碼</label>
+                    <input type="tel" id="search-phone" inputmode="numeric" placeholder="例如：0912345678" required
+                        class="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base"
+                        autocomplete="tel" maxlength="20">
+                </div>
+                <p class="text-xs text-stone-400 leading-relaxed">為了保護個人資料，需同時輸入訂單編號與手機號碼才能查詢。</p>
                 <button type="submit" id="search-btn"
                     class="w-full bg-amber-700 hover:bg-amber-800 text-white font-bold py-3 px-4 rounded-xl transition duration-200 shadow-md flex items-center justify-center gap-2">
                     <span>🔍 查詢訂單狀況</span>
@@ -168,29 +175,9 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
     </div>
 
     <script>
-        const GOOGLE_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS_Qhflwt5ZyJbCTpcwti_J43OoKvyXThwelqtlwMomwAlQ_yTriW6KtWsSqZMNvgffJr5eMxyBOSOt/pub?output=csv";
-
-        // CSV 解析函數
-        function parseCSVRow(str) {
-            let result = [];
-            let current = '';
-            let inQuotes = false;
-            for (let i = 0; i < str.length; i++) {
-                let char = str[i];
-                if (char === '"' && str[i+1] === '"') {
-                    current += '"'; i++;
-                } else if (char === '"') {
-                    inQuotes = !inQuotes;
-                } else if (char === ',' && !inQuotes) {
-                    result.push(current);
-                    current = '';
-                } else {
-                    current += char;
-                }
-            }
-            result.push(current);
-            return result.map(s => s.trim().replace(/^"|"$/g, ''));
-        }
+        // 訂單查詢：改由 Apps Script 依「訂單編號＋手機」查單筆，不再讀取公開的試算表 CSV
+        const ORDER_LOOKUP_URL = "https://script.google.com/macros/s/AKfycbxcCForIYEf0QVxp1eZnmihcVy3V61O9fRLGyrrNBv_v1i5XD8K6ZxX7FJ5CZltvFSd/exec";
+        const ORDER_LOOKUP_TIMEOUT_MS = 20000;
 
         function parseOrderDate(value) {
             if (value == null) return 0;
@@ -210,12 +197,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             const sec = parseInt(m[6] || '0', 10);
             if (isPm && hour < 12) hour += 12;
             if (isAm && hour === 12) hour = 0;
-            return new Date(
-                parseInt(m[1], 10),
-                parseInt(m[2], 10) - 1,
-                parseInt(m[3], 10),
-                hour, min, sec
-            ).getTime();
+            return new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10), hour, min, sec).getTime();
         }
 
         function pad2(n) {
@@ -230,264 +212,265 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
         }
 
-        function normalizePhone(value) {
-            return String(value || '').replace(/\D/g, '').replace(/^0+/, '');
-        }
-
         function normalizeOrderId(value) {
             return String(value || '').replace(/\s+/g, '').toUpperCase();
         }
 
-        function orderIdKey(value) {
-            var s = String(value || '').replace(/\s+/g, '').toUpperCase();
-            if (s.indexOf('POPO-') === 0) return s.slice(5);
-            if (/^P\d{8}$/.test(s)) return s.slice(1);
-            return s;
+        function normalizePhoneInput(value) {
+            return String(value || '').replace(/[^\d]/g, '');
         }
 
-        function orderIdsMatch(rowId, queryId) {
-            if (!rowId || !queryId) return false;
-            if (rowId === queryId) return true;
-            const a = orderIdKey(rowId);
-            const b = orderIdKey(queryId);
-            return a.length >= 8 && a === b;
+        // 新訂單編號是 P+8 碼；舊訂單可能是 POPO-8 碼，兩種都試
+        function orderIdCandidates(id) {
+            const list = [id];
+            let m = id.match(/^P(\d{8})$/);
+            if (m) list.push('POPO-' + m[1]);
+            m = id.match(/^POPO-(\d{8})$/);
+            if (m) list.push('P' + m[1]);
+            return list;
         }
 
-        function displayPhone(raw) {
-            const d = String(raw || '').replace(/\D/g, '');
-            if (d.length === 9 && d.charAt(0) === '9') return '0' + d;
-            if (d.length === 10 && d.indexOf('09') === 0) return d;
-            return String(raw || '').trim();
+        function fetchWithTimeout(url, opts, ms) {
+            const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            if (controller) opts.signal = controller.signal;
+            return new Promise(function(resolve, reject) {
+                const timer = setTimeout(function() {
+                    if (controller) controller.abort();
+                    reject(new Error('timeout'));
+                }, ms);
+                fetch(url, opts).then(function(res) { clearTimeout(timer); resolve(res); }, function(err) { clearTimeout(timer); reject(err); });
+            });
+        }
+
+        async function lookupOnce(orderId, phone) {
+            const res = await fetchWithTimeout(ORDER_LOOKUP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'order_lookup', order_id: orderId, customer_phone: phone })
+            }, ORDER_LOOKUP_TIMEOUT_MS);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const text = String(await res.text() || '').replace(/^\uFEFF/, '').trim();
+            let data = null;
+            try { data = JSON.parse(text); } catch (e) { data = null; }
+            if (!data || typeof data !== 'object') throw new Error('bad response');
+            return data;
+        }
+
+        async function lookupOrder(orderId, phone) {
+            const ids = orderIdCandidates(orderId);
+            let last = null;
+            for (let i = 0; i < ids.length; i++) {
+                last = await lookupOnce(ids[i], phone);
+                if (last && last.found === true && last.order && typeof last.order === 'object') return last;
+                if (last && last.ok === false) return last;
+            }
+            return last || { ok: true, found: false };
+        }
+
+        // ---- 安全的 DOM 組裝：所有訂單資料一律用 textContent，不用 innerHTML ----
+        function el(tag, className, text) {
+            const node = document.createElement(tag);
+            if (className) node.className = className;
+            if (text != null) node.textContent = String(text);
+            return node;
+        }
+        function clean(v) {
+            return String(v == null ? '' : v).trim();
+        }
+
+        function showMessage(box, kind, title, detail) {
+            box.textContent = '';
+            const styles = {
+                info: 'text-center text-stone-500 py-6 text-sm',
+                warn: 'bg-amber-50 border border-amber-200 text-stone-700 p-6 rounded-2xl text-center space-y-2',
+                error: 'bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-center text-sm space-y-1'
+            };
+            const wrap = el('div', styles[kind] || styles.info);
+            if (kind === 'warn') {
+                wrap.appendChild(el('p', 'text-base font-bold text-amber-800', title));
+                if (detail) wrap.appendChild(el('p', 'text-xs text-stone-500', detail));
+            } else {
+                wrap.appendChild(el('p', '', title));
+                if (detail) wrap.appendChild(el('p', 'text-xs', detail));
+            }
+            box.appendChild(wrap);
+        }
+
+        function deliveryInfo(address, paymentMethod) {
+            const raw = clean(address);
+            const parts = raw.split('｜').map(clean).filter(Boolean);
+            if (/^面交自取|高雄面交/.test(raw)) {
+                return {
+                    title: '📍 高雄面交自取（免運）',
+                    lines: ['地點：金弘笙汽車百貨門口（高雄市三民區九如一路501號）'].concat(parts.slice(1)),
+                    note: '請完成銀行轉帳後才算預約成功；請務必加入官方 LINE（@534euhut），方便連絡面交事宜。'
+                };
+            }
+            if (/^冷凍宅配/.test(raw)) {
+                return {
+                    title: '🚚 冷凍宅配（黑貓）',
+                    lines: parts.slice(1).map(function(x) { return '收件地址：' + x; }),
+                    note: '出貨後黑貓本島約隔日送達；遇連假期間配送時間無法保證，可能需約 2～3 天送達。'
+                };
+            }
+            if (/全家|7-11|冷凍店取/.test(raw)) {
+                const isSeven = /7-11/.test(raw);
+                const name = isSeven ? '7-11' : '全家';
+                const days = isSeven ? 4 : 5;
+                const cod = /取貨付款|貨到付款/.test(clean(paymentMethod));
+                return {
+                    title: '🏪 ' + name + ' 冷凍店取',
+                    lines: parts.slice(1),
+                    note: '包裹到店會收到簡訊，請於' + name + ' ' + days + ' 天內到店，報取件人姓名與手機後三碼取貨' + (cod ? '，現金付款' : '') + '；取件人姓名需與證件相符。'
+                };
+            }
+            return { title: '取貨資訊', lines: raw ? [raw] : [], note: '' };
+        }
+
+        function badgeClass(kind, text) {
+            if (kind === 'pay') {
+                if (/已收|已對帳|完成/.test(text)) return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+                if (/已回報/.test(text)) return 'bg-sky-100 text-sky-800 border-sky-200';
+                if (/待/.test(text)) return 'bg-amber-100 text-amber-800 border-amber-200';
+                return 'bg-stone-100 text-stone-600 border-stone-200';
+            }
+            if (/出貨|完成|結案/.test(text)) return 'bg-sky-100 text-sky-800 border-sky-200';
+            if (/製作/.test(text)) return 'bg-purple-100 text-purple-800 border-purple-200';
+            if (/處理|待/.test(text)) return 'bg-amber-100 text-amber-800 border-amber-200';
+            return 'bg-stone-100 text-stone-600 border-stone-200';
+        }
+
+        function renderOrder(box, o, phone) {
+            const paymentMethod = clean(o.payment_method).replace(/貨到付款/g, '取貨付款') || '未指定';
+            const payStatus = (clean(o.pay_status) || (/取貨付款/.test(paymentMethod) ? '取貨付款' : '待核款')).replace(/貨到付款/g, '取貨付款');
+            const orderStatus = clean(o.order_status) || '訂單處理中';
+            const orderId = clean(o.order_id);
+            const lastFive = clean(o.account_last_five).replace(/貨到付款/g, '取貨付款');
+            const tracking = clean(o.tracking_no) || '尚未出貨';
+            const shipDate = clean(o.ship_date);
+            const note = clean(o.customer_note);
+
+            box.textContent = '';
+            const card = el('div', 'bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-3');
+
+            const head = el('div', 'flex justify-between items-center border-b border-stone-100 pb-3 gap-2 flex-wrap');
+            const left = el('div');
+            left.appendChild(el('span', 'text-xs text-stone-400 block', '下單時間'));
+            left.appendChild(el('span', 'text-sm font-bold text-stone-700', formatOrderDate24h(o.order_time)));
+            if (orderId) left.appendChild(el('span', 'text-xs text-stone-400 block mt-1', '訂單編號 ' + orderId));
+            const badges = el('div', 'flex gap-1.5 flex-wrap');
+            badges.appendChild(el('span', 'text-xs px-2.5 py-1 rounded-full border font-bold ' + badgeClass('pay', payStatus), '對帳：' + payStatus));
+            badges.appendChild(el('span', 'text-xs px-2.5 py-1 rounded-full border font-bold ' + badgeClass('order', orderStatus), '進度：' + orderStatus));
+            head.appendChild(left);
+            head.appendChild(badges);
+            card.appendChild(head);
+
+            const itemsWrap = el('div');
+            itemsWrap.appendChild(el('span', 'text-xs text-stone-400 block mb-1', '訂購品項'));
+            itemsWrap.appendChild(el('pre', 'text-xs text-stone-700 font-sans whitespace-pre-wrap bg-stone-50 p-2.5 rounded-xl border border-stone-100 leading-relaxed', clean(o.order_details) || '無品項明細'));
+            card.appendChild(itemsWrap);
+
+            const info = deliveryInfo(o.customer_address, paymentMethod);
+            const delivery = el('div', 'text-xs rounded-xl border border-amber-100 bg-amber-50/60 p-3 space-y-1');
+            delivery.appendChild(el('p', 'font-bold text-amber-800', info.title));
+            info.lines.forEach(function(line) { delivery.appendChild(el('p', 'text-stone-700', line)); });
+            if (info.note) delivery.appendChild(el('p', 'text-stone-500 leading-relaxed', info.note));
+            card.appendChild(delivery);
+
+            const grid = el('div', 'grid grid-cols-2 gap-2 text-xs border-t border-stone-100 pt-3');
+            function cell(label, value, valueClass, span) {
+                const c = el('div', span ? 'col-span-2' : '');
+                c.appendChild(el('span', 'text-stone-400', label));
+                c.appendChild(el('span', valueClass || 'font-medium text-stone-700', value));
+                grid.appendChild(c);
+                return c;
+            }
+            cell('付款方式：', paymentMethod + (lastFive && lastFive !== '-' ? ' (' + lastFive + ')' : ''));
+            cell('訂單總額：', 'NT$ ' + (clean(o.total_price) || '0') + ' 元', 'font-bold text-amber-700');
+            if (note && note !== '無') cell('備註：', note, null, true);
+            if (shipDate) {
+                const c = cell('📅 預計出貨日：', shipDate, 'font-bold text-amber-800', true);
+                c.className = 'col-span-2 border-t border-dashed border-stone-100 pt-2 mt-1';
+            }
+            cell('📦 物流追蹤碼：', tracking, tracking !== '尚未出貨'
+                ? 'font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200'
+                : 'font-mono font-bold text-stone-800', true);
+
+            let alreadyReported = false;
+            try { alreadyReported = !!(orderId && localStorage.getItem('poponew_paid_' + orderId)); } catch (e) {}
+            const sheetReported = /已回報/.test(payStatus);
+            const isTransfer = /轉帳/.test(paymentMethod);
+            const canReportPaid = orderId && isTransfer && !/已收|已對帳|完成|已回報/.test(payStatus) && !alreadyReported;
+            if (canReportPaid) {
+                const wrap = el('div', 'col-span-2 paid-notice');
+                const a = el('a', 'paid-notice-btn', '通知店家我已匯款');
+                a.href = 'paid.html?order=' + encodeURIComponent(orderId)
+                    + '&phone=' + encodeURIComponent(phone)
+                    + '&five=' + encodeURIComponent(lastFive.replace(/\D/g, '').slice(-5));
+                wrap.appendChild(a);
+                wrap.appendChild(el('p', 'paid-notice-hint', '這只是通知店家，還要等對完帳才算出貨。'));
+                grid.appendChild(wrap);
+            } else if (sheetReported || (alreadyReported && isTransfer)) {
+                grid.appendChild(el('div', 'col-span-2 text-[11px] text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2', '這筆訂單已回報過匯款，不必再送一次。'));
+            }
+            card.appendChild(grid);
+            box.appendChild(card);
         }
 
         async function searchOrder(event) {
             event.preventDefault();
-            const rawQuery = document.getElementById('search-query').value.trim();
+            const orderId = normalizeOrderId(document.getElementById('search-order-id').value);
+            const phone = normalizePhoneInput(document.getElementById('search-phone').value);
             const resultContainer = document.getElementById('result-container');
             const searchBtn = document.getElementById('search-btn');
 
-            if (!rawQuery) {
-                alert("請輸入手機號碼或訂單編號！");
+            if (!orderId || !phone) {
+                alert('請輸入訂單編號與手機號碼！');
+                return;
+            }
+            if (!/^09\d{8}$/.test(phone) && !/^9\d{8}$/.test(phone)) {
+                alert('手機號碼格式不正確，請輸入 09 開頭的 10 碼手機號碼');
                 return;
             }
 
             searchBtn.disabled = true;
-            searchBtn.innerText = "查詢中...";
-            resultContainer.innerHTML = `<div class="text-center text-stone-500 py-6 text-sm">⏳ 查詢中...請稍候</div>`;
+            searchBtn.textContent = '查詢中...';
+            showMessage(resultContainer, 'info', '⏳ 查詢中...請稍候');
 
             try {
-                const response = await fetch(GOOGLE_SHEET_CSV_URL);
-                if (!response.ok) throw new Error("無法連結試算表");
-                const csvText = await response.text();
-
-                const rawLines = csvText.split('\n');
-                const lines = [];
-                let currentLine = "";
-                let insideQuotes = false;
-
-                for (let i = 0; i < rawLines.length; i++) {
-                    let chunk = rawLines[i];
-                    currentLine += (currentLine === "" ? "" : "\n") + chunk;
-                    let quotesCount = (chunk.match(/"/g) || []).length;
-                    if (quotesCount % 2 !== 0) insideQuotes = !insideQuotes;
-                    if (!insideQuotes) {
-                        if (currentLine.trim()) lines.push(currentLine.trim());
-                        currentLine = "";
-                    }
-                }
-
-                if (lines.length === 0) throw new Error("試算表無資料");
-
-                // 1. 動態抓取 Header 標頭
-                const headers = parseCSVRow(lines[0]).map(h => h.trim().toLowerCase());
-                const getIndex = (possibleNames) => {
-                    return headers.findIndex(h => possibleNames.some(name => h.includes(name.toLowerCase())));
-                };
-
-                // 智慧辨識欄位位置（最優先精準匹配中文）
-                const idxDate = getIndex(['時間戳記', '時間', 'timestamp', '日期']);
-                const idxOrderTime = getIndex(['下單時間', 'order_time']);
-                const idxName = getIndex(['姓名', 'customer_name', '訂購人']);
-                const idxPhone = getIndex(['電話', 'customer_phone', '手機']);
-                const idxEmail = getIndex(['email', '信箱']);
-                const idxAddress = getIndex(['地址', '取貨門市', 'customer_address', '收件地址', '門市']);
-                const idxPayment = getIndex(['付款方式', 'payment_method']);
-                const idxLastFive = getIndex(['後五碼', 'account_last_five', '末五碼']);
-                const idxDetails = getIndex(['明細', 'order_details', '品項']);
-                const idxTotal = getIndex(['總金額', 'total_price', '金額', '合計']);
-                const idxNote = getIndex(['備註', 'customer_note']);
-                const idxPayStatus = getIndex(['對帳狀態', 'payment_status']);
-                const idxOrderStatus = getIndex(['訂單狀態', 'order_status']);
-                const idxShipDate = getIndex(['出貨日', 'ship_date', '預計出貨']);
-                const idxTracking = getIndex(['物流單號', 'tracking_no', '追蹤碼']);
-                const idxOrderId = getIndex(['訂單編號', 'order_id']);
-
-                const queryPhone = normalizePhone(rawQuery);
-                const queryId = normalizeOrderId(rawQuery);
-                const looksLikePhone = /^0?9\d{8}$/.test(rawQuery.replace(/[-\s]/g, ''));
-                const matchedOrders = [];
-
-                // 2. 逐行比對搜尋（手機或訂單編號）
-                for (let i = 1; i < lines.length; i++) {
-                    const row = parseCSVRow(lines[i]);
-                    if (row.length === 0) continue;
-
-                    const rawPhone = idxPhone !== -1 ? (row[idxPhone] || '') : '';
-                    const rowPhone = normalizePhone(rawPhone);
-                    const rowOrderId = idxOrderId !== -1 ? normalizeOrderId(row[idxOrderId] || '') : '';
-                    const phoneHit = looksLikePhone && queryPhone && rowPhone === queryPhone;
-                    const idHit = queryId.length >= 8 && orderIdsMatch(rowOrderId, queryId);
-
-                if (phoneHit || idHit) {
-                    const payMethod = idxPayment !== -1 ? (row[idxPayment] || '') : '未指定';
-                    
-                    // 取出對應數值並去除前後空白
-                    const payStat = idxPayStatus !== -1 ? (row[idxPayStatus] || '').trim() : '';
-                    const orderStat = idxOrderStatus !== -1 ? (row[idxOrderStatus] || '').trim() : '';
-
-                    const dateFromStamp = idxDate !== -1 ? (row[idxDate] || '').trim() : '';
-                    const dateFromOrderTime = idxOrderTime !== -1 ? (row[idxOrderTime] || '').trim() : '';
-                    matchedOrders.push({
-                        sheetIndex: i,
-                        orderId: idxOrderId !== -1 ? (row[idxOrderId] || '').trim() : '',
-                        phone: displayPhone(rawPhone),
-                        date: dateFromStamp || dateFromOrderTime || '未提供',
-                        name: idxName !== -1 ? (row[idxName] || '顧客') : '顧客',
-                        address: idxAddress !== -1 ? (row[idxAddress] || '') : '',
-                        paymentMethod: payMethod,
-                        lastFive: idxLastFive !== -1 ? (row[idxLastFive] || '') : '',
-                        details: idxDetails !== -1 ? (row[idxDetails] || '無品項明細') : '無品項明細',
-                        total: idxTotal !== -1 ? (row[idxTotal] || '0') : '0',
-                        customerNote: idxNote !== -1 ? (row[idxNote] || '') : '',
-                        
-                        // 只有當儲存格真正留白時才套用預設值
-                        payStatus: (payStat !== '' ? payStat : ((/貨到付款|取貨付款/.test(payMethod)) ? '取貨付款' : '待核款')).replace(/貨到付款/g, '取貨付款'),
-                        orderStatus: orderStat !== '' ? orderStat : '訂單處理中',
-                        
-                        shipDate: idxShipDate !== -1 ? (row[idxShipDate] || '') : '',
-                        trackingNo: idxTracking !== -1 ? (row[idxTracking] || '尚未出貨') : '尚未出貨'
-                    });
-                    }
-                }
-
-                searchBtn.disabled = false;
-                searchBtn.innerText = "🔍 查詢訂單狀況";
-
-                if (matchedOrders.length === 0) {
-                    resultContainer.innerHTML = `
-                        <div class="bg-amber-50 border border-amber-200 text-stone-700 p-6 rounded-2xl text-center space-y-2">
-                            <p class="text-base font-bold text-amber-800">查無對應的訂單紀錄 😅</p>
-                            <p class="text-xs text-stone-500">請確認手機號碼或訂單編號是否與訂購確認信一致（例如：0987430896 或 P10235841）。</p>
-                        </div>`;
+                const data = await lookupOrder(orderId, phone);
+                if (data && data.found === true && data.order) {
+                    renderOrder(resultContainer, data.order, phone);
+                } else if (data && data.ok === false && data.error === 'missing_credentials') {
+                    showMessage(resultContainer, 'warn', '請輸入訂單編號與手機號碼', '兩個欄位都要填才能查詢。');
+                } else if (data && data.ok === false) {
+                    showMessage(resultContainer, 'error', '❌ 查詢系統暫時無法使用', '請稍後再試，或透過官方 LINE（@534euhut）詢問。');
                 } else {
-                    let html = `<p class="text-xs font-semibold text-stone-500 mb-2">找到 ${matchedOrders.length} 筆相關訂單紀錄：</p>`;
-                    matchedOrders.sort((a, b) => {
-                        const diff = parseOrderDate(b.date) - parseOrderDate(a.date);
-                        if (diff !== 0) return diff;
-                        return b.sheetIndex - a.sheetIndex;
-                    });
-
-                    matchedOrders.forEach(order => {
-                        let payBadge = "bg-stone-100 text-stone-600 border-stone-200";
-                        if (order.payStatus.includes("已收") || order.payStatus.includes("已對帳") || order.payStatus.includes("完成")) {
-                            payBadge = "bg-emerald-100 text-emerald-800 border-emerald-200";
-                        } else if (order.payStatus.includes("已回報")) {
-                            payBadge = "bg-sky-100 text-sky-800 border-sky-200";
-                        } else if (order.payStatus.includes("待")) {
-                            payBadge = "bg-amber-100 text-amber-800 border-amber-200";
-                        }
-
-                        const alreadyReported = order.orderId && localStorage.getItem('poponew_paid_' + order.orderId);
-                        const sheetReported = /已回報/.test(order.payStatus);
-                        const canReportPaid = order.orderId
-                            && String(order.paymentMethod).includes('轉帳')
-                            && !/已收|已對帳|完成|已回報/.test(order.payStatus)
-                            && !alreadyReported;
-                        const paidHref = canReportPaid
-                            ? ('paid.html?order=' + encodeURIComponent(order.orderId)
-                                + '&phone=' + encodeURIComponent(order.phone || '')
-                                + '&five=' + encodeURIComponent(String(order.lastFive || '').replace(/\D/g, '').slice(-5)))
-                            : '';
-
-                        let orderBadge = "bg-stone-100 text-stone-600 border-stone-200"; // 預設灰色
-
-                        if (order.orderStatus.includes("出貨") || order.orderStatus.includes("完成") || order.orderStatus.includes("結案")) {
-                            // 藍色標籤：代表「已出貨」
-                            orderBadge = "bg-sky-100 text-sky-800 border-sky-200"; 
-                        } else if (order.orderStatus.includes("製作")) {
-                            // 紫藍色標籤：代表「製作中」
-                            orderBadge = "bg-purple-100 text-purple-800 border-purple-200"; 
-                        } else if (order.orderStatus.includes("處理") || order.orderStatus.includes("待")) {
-                            // 暖黃色標籤：代表「訂單處理中 / 待處理」
-                            orderBadge = "bg-amber-100 text-amber-800 border-amber-200"; 
-                        }
-
-                        html += `
-                            <div class="bg-white rounded-2xl p-5 shadow-sm border border-stone-200 space-y-3">
-                                <div class="flex justify-between items-center border-b border-stone-100 pb-3">
-                                    <div>
-                                        <span class="text-xs text-stone-400 block">下單時間</span>
-                                        <span class="text-sm font-bold text-stone-700">${formatOrderDate24h(order.date)}</span>
-                                        ${order.orderId ? `<span class="text-xs text-stone-400 block mt-1">訂單編號 ${order.orderId}</span>` : ''}
-                                    </div>
-                                    <div class="flex gap-1.5">
-                                        <span class="text-xs px-2.5 py-1 rounded-full border font-bold ${payBadge}">對帳：${order.payStatus}</span>
-                                        <span class="text-xs px-2.5 py-1 rounded-full border font-bold ${orderBadge}">進度：${order.orderStatus}</span>
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <span class="text-xs text-stone-400 block mb-1">訂購品項</span>
-                                    <pre class="text-xs text-stone-700 font-sans whitespace-pre-wrap bg-stone-50 p-2.5 rounded-xl border border-stone-100 leading-relaxed">${order.details}</pre>
-                                </div>
-
-                                <div class="grid grid-cols-2 gap-2 text-xs border-t border-stone-100 pt-3">
-                                    <div>
-                                        <span class="text-stone-400">付款方式：</span>
-                                        <span class="font-medium text-stone-700">${String(order.paymentMethod || '').replace(/貨到付款/g, '取貨付款')} ${order.lastFive ? '(' + String(order.lastFive).replace(/貨到付款/g, '取貨付款') + ')' : ''}</span>
-                                    </div>
-                                    <div>
-                                        <span class="text-stone-400">訂單總額：</span>
-                                        <span class="font-bold text-amber-700">NT$ ${order.total} 元</span>
-                                    </div>
-                                    ${order.customerNote ? `<div class="col-span-2"><span class="text-stone-400">備註：</span><span class="font-medium text-stone-700">${order.customerNote}</span></div>` : ''}
-                                    ${order.shipDate ? `
-                                    <div class="col-span-2 border-t border-dashed border-stone-100 pt-2 mt-1">
-                                        <span class="text-stone-800">📅 預計出貨日：</span>
-                                        <span class="font-bold text-amber-800">${order.shipDate}</span>
-                                    </div>
-                                    ` : ''}
-
-                                    <div class="col-span-2">
-                                        <span class="text-stone-800">📦 物流追蹤碼：</span>
-                                        <span class="font-mono font-bold ${order.trackingNo !== '尚未出貨' ? 'text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200' : 'text-stone-800'}">
-                                            ${order.trackingNo}
-                                        </span>
-                                    </div>
-                                    ${canReportPaid ? `
-                                    <div class="col-span-2 paid-notice">
-                                        <a href="${paidHref}" class="paid-notice-btn">通知店家我已匯款</a>
-                                        <p class="paid-notice-hint">這只是通知店家，還要等對完帳才算出貨。</p>
-                                    </div>` : ((sheetReported || (alreadyReported && String(order.paymentMethod).includes('轉帳'))) ? `
-                                    <div class="col-span-2 text-[11px] text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">這筆訂單已回報過匯款，不必再送一次。</div>` : '')}
-                                </div>
-                            </div>`;
-                    });
-                    resultContainer.innerHTML = html;
+                    showMessage(resultContainer, 'warn', '查無對應的訂單紀錄 😅', '請確認訂單編號與手機號碼是否與訂購確認信一致（例如：P12041234、0912345678）。');
                 }
             } catch (err) {
                 console.error(err);
+                showMessage(resultContainer, 'error', '❌ 連線查詢失敗', '請確認網路連線後再試一次，或透過官方 LINE（@534euhut）詢問。');
+            } finally {
                 searchBtn.disabled = false;
-                searchBtn.innerText = "🔍 查詢訂單狀況";
-                resultContainer.innerHTML = `
-                    <div class="bg-red-50 border border-red-200 text-red-700 p-4 rounded-xl text-center text-sm">
-                        ❌ 連線讀取資料失敗，請確認 Google 試算表已發布為 CSV 格式。
-                    </div>`;
+                searchBtn.textContent = '🔍 查詢訂單狀況';
             }
         }
 
+        // 從連結帶入訂單編號／手機（只預填，不自動查詢）
+        (function prefillFromUrl() {
+            try {
+                const q = new URLSearchParams(window.location.search);
+                const id = q.get('order');
+                const tel = q.get('phone');
+                if (id) document.getElementById('search-order-id').value = normalizeOrderId(id).slice(0, 30);
+                if (tel) document.getElementById('search-phone').value = normalizePhoneInput(tel).slice(0, 20);
+            } catch (e) {}
+        })();
+
                 // 💡 字級控制邏輯
-        let currentFontSize = parseInt(localStorage.getItem('poponew_font_size')) || 16;
+        let currentFontSize = 16;
+        try { currentFontSize = parseInt(localStorage.getItem('poponew_font_size'), 10) || 16; } catch (e) {}
         applyFontSize(currentFontSize);
 
         function changeFontSize(delta) {
@@ -503,7 +486,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
 
         function applyFontSize(size) {
             document.documentElement.style.fontSize = '16px';
-            localStorage.setItem('poponew_font_size', size);
+            try { localStorage.setItem('poponew_font_size', size); } catch (e) {}
             var scale = (parseInt(size, 10) || 16) / 16;
             document.querySelectorAll('.font-zoom').forEach(function(el) { el.style.zoom = scale === 1 ? '' : String(scale); });
         }

@@ -1,14 +1,17 @@
+# 不上 GitHub：本機後台、產生器、備份、截圖
 本機/
+backup/
+螢幕/
+
+# 本機 Tailwind 原始檔（網站只使用 css/tailwind.css）
+css/input.css
+tailwind.config.js
+
+# 系統與暫存
 .tmp.driveupload/
-backup/*.exe
-backup/*.cmd
-backup/*.vbs
-backup/*.cs
-backup/*.jpg
-backup/*.txt
-backup/publish.js
-backup/poponew_backup.csv
 Thumbs.db
 desktop.ini
 .DS_Store
 *.log
+*.bak
+node_modules/
