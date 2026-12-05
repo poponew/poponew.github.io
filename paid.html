@@ -161,7 +161,19 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
     <script>
         var SHEET_WEB_APP = "https://script.google.com/macros/s/AKfycbxcCForIYEf0QVxp1eZnmihcVy3V61O9fRLGyrrNBv_v1i5XD8K6ZxX7FJ5CZltvFSd/exec";
         var params = new URLSearchParams(location.search);
-        var orderId = (params.get("order") || "").trim();
+        // 訂單編號：新格式 P+MMDD-6 碼英數（例 P1204-K7M3QX），舊格式 P+8 碼數字（例 P12045063）
+        var NEW_ORDER_ID_RE = /^P(\d{4})-?([2-9A-HJKMNP-Z]{6})$/;
+        function normalizeOrderId(value) {
+            var s = String(value || "");
+            if (s.normalize) s = s.normalize("NFKC");
+            s = s.replace(/\s+/g, "").toUpperCase().replace(/[\u2010-\u2015\u2212]/g, "-");
+            var m = s.match(NEW_ORDER_ID_RE);
+            return m ? "P" + m[1] + "-" + m[2] : s;
+        }
+        function isValidOrderId(id) {
+            return /^P\d{4}-[2-9A-HJKMNP-Z]{6}$/.test(id) || /^P\d{8}$/.test(id) || /^POPO-\d{6,16}$/.test(id);
+        }
+        var orderId = normalizeOrderId(params.get("order"));
         var phone = (params.get("phone") || "").trim();
         var lastFive = (params.get("five") || "").trim();
         var form = document.getElementById("paid-form");
@@ -194,7 +206,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             setDoneVariant("updated");
         }
 
-        if (!orderId) {
+        if (!orderId || !isValidOrderId(orderId)) {
             form.classList.add("hidden");
             missingBox.classList.remove("hidden");
         } else {

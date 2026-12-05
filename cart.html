@@ -1029,8 +1029,27 @@ document.getElementById('subtotal-price').innerText = productSubtotal;
                 if (parts[i].type === 'month') mm = parts[i].value;
                 if (parts[i].type === 'day') dd = parts[i].value;
             }
-            var rand = String(Math.floor(Math.random() * 10000)).padStart(4, '0');
-            return 'P' + mm + dd + rand;
+            // 新格式：P + MMDD + "-" + 6 碼英數（字元表不含 0/O/1/I/L，避免客人抄錯）
+            // 例：P1204-K7M3QX。舊訂單（P+8 碼數字）不受影響，查詢頁與後端兩種都認得。
+            var alphabet = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+            var rand = '';
+            var cryptoObj = null;
+            try { cryptoObj = (typeof window !== 'undefined' && (window.crypto || window.msCrypto)) || null; } catch (e) { cryptoObj = null; }
+            if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') {
+                // 拒絕取樣（248 = 31 × 8），避免取餘數造成機率偏差
+                var guard = 0;
+                while (rand.length < 6 && guard++ < 20) {
+                    var buf = new Uint8Array(12);
+                    cryptoObj.getRandomValues(buf);
+                    for (var k = 0; k < buf.length && rand.length < 6; k++) {
+                        if (buf[k] < 248) rand += alphabet.charAt(buf[k] % alphabet.length);
+                    }
+                }
+            }
+            while (rand.length < 6) {
+                rand += alphabet.charAt(Math.floor(Math.random() * alphabet.length));
+            }
+            return 'P' + mm + dd + '-' + rand;
         }
 
         var orderSubmitPending = false;
