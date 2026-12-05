@@ -40,16 +40,11 @@
 .cart-unit-price { font-size: 13px; }
 .shipping-brand-card { border: 1px solid #e7e5e4; background: #fafaf9; border-radius: 0.75rem; }
         .store-lookup-link .shop-brand-logo { height: 16px; width: auto; margin: 0 0.3em 0 0; vertical-align: -0.2em; }
-        .store-tip-wrap { position: relative; display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; max-width: 100%; }
-        .store-tip-btn { flex: 0 0 auto; width: 18px; height: 18px; padding: 0; border: 1px solid #d6d3d1; border-radius: 999px; background: #fafaf9; color: #78716c; font-size: 11px; line-height: 16px; cursor: help; }
-        .store-tip-btn:hover, .store-tip-btn:focus { border-color: #b45309; color: #92400e; background: #fffbeb; outline: none; }
-        .store-tip-bubble { display: none; position: absolute; left: 0; top: calc(100% + 8px); z-index: 30; width: max-content; max-width: min(18rem, calc(100vw - 3rem)); padding: 8px 10px; background: #1c1917; color: #fff; font-size: 12px; line-height: 1.6; border-radius: 8px; box-shadow: 0 6px 16px rgba(28,25,23,.18); }
-        .store-tip-bubble::before { content: ""; position: absolute; left: 16px; top: -6px; border: 6px solid transparent; border-bottom-color: #1c1917; border-top-width: 0; }
-        @media (hover: hover) and (pointer: fine) {
-            .store-tip-wrap.is-tipped:hover .store-tip-bubble,
-            .store-tip-wrap.is-tipped:focus-within .store-tip-bubble { display: block; }
-        }
-        .store-tip-wrap.is-open .store-tip-bubble { display: block; }
+        .store-frozen-wrap { margin-top: 10px; max-width: 100%; line-height: 1.7; }
+        #store-frozen-link { display: inline; width: auto; }
+        .store-frozen-hint { display: block; width: fit-content; max-width: 100%; margin: 6px 0 0; background: #fff3b0; padding: 1px 6px; border-radius: 4px; font-size: 12px; line-height: 1.6; color: #57534e; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+        .store-frozen-hint { white-space: nowrap; max-width: none; font-size: min(12px, 2.7vw); padding-left: 5px; padding-right: 5px; }
+        .store-frozen-hint[hidden] { display: none; }
 .shipping-brand-card.is-selected { border-color: #f6d38b; background: #fffbeb; }
 </style>
 <!-- Meta Pixel Code -->
@@ -172,10 +167,9 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                     <div>
                         <label class="block text-sm font-medium text-stone-600 mb-1">門市名稱 <span class="text-red-500">*</span></label>
                         <input type="text" id="store-name" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="請填寫門市店名" autocomplete="off">
-                        <div class="store-tip-wrap" id="store-frozen-wrap">
-                            <a id="store-frozen-link" style="font-size:13px" class="store-lookup-link inline-flex items-center font-medium text-amber-700 hover:text-amber-800 hover:underline underline-offset-2" href="https://family.map.com.tw/famiport/storeAddressFreeze.aspx" target="_blank" rel="noopener" aria-label="查詢有冷凍服務的全家門市">❄️ 查詢有冷凍服務的門市</a>
-                            <button type="button" id="store-frozen-tip-btn" class="store-tip-btn" hidden aria-label="查詢說明" aria-expanded="false">?</button>
-                            <span id="store-frozen-tip-bubble" class="store-tip-bubble" role="tooltip" hidden></span>
+                        <div class="store-frozen-wrap" id="store-frozen-wrap">
+                            <a id="store-frozen-link" style="font-size:13px" class="store-lookup-link font-medium text-amber-700 hover:text-amber-800 hover:underline underline-offset-2" href="https://family.map.com.tw/famiport/storeAddressFreeze.aspx" target="_blank" rel="noopener" aria-label="查詢有冷凍服務的全家門市">❄️ 查詢有冷凍服務的門市</a>
+                            <span id="store-frozen-hint" class="store-frozen-hint" hidden>進入 7-11 電子地圖後，請在左側勾選「<strong>冷凍交貨便</strong>」篩選門市。</span>
                         </div>
                     </div>
                     <div>
@@ -738,70 +732,6 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         var STORE_FROZEN_TIP = {
             seveneleven: '進入 7-11 電子地圖後，請在左側勾選「冷凍交貨便」篩選門市。'
         };
-        function setStoreFrozenTip(tip) {
-            var wrap = document.getElementById('store-frozen-wrap');
-            var link = document.getElementById('store-frozen-link');
-            var btn = document.getElementById('store-frozen-tip-btn');
-            var bubble = document.getElementById('store-frozen-tip-bubble');
-            var has = !!tip;
-            if (link) {
-                if (has) link.setAttribute('title', tip);
-                else link.removeAttribute('title');
-                if (has) link.setAttribute('aria-describedby', 'store-frozen-tip-bubble');
-                else link.removeAttribute('aria-describedby');
-            }
-            if (bubble) {
-                bubble.textContent = tip || '';
-                bubble.hidden = !has;
-            }
-            if (btn) {
-                btn.hidden = !has;
-                btn.setAttribute('aria-expanded', 'false');
-            }
-            if (wrap) {
-                wrap.classList.toggle('is-tipped', has);
-                wrap.classList.remove('is-open');
-            }
-        }
-        function bindStoreFrozenTip() {
-            var wrap = document.getElementById('store-frozen-wrap');
-            var link = document.getElementById('store-frozen-link');
-            var btn = document.getElementById('store-frozen-tip-btn');
-            if (!wrap || wrap._tipBound) return;
-            wrap._tipBound = true;
-            // 桌面 CSS 提示與原生 title 錯開，避免同時出現兩個框
-            if (link) {
-                link.addEventListener('pointerenter', function (e) {
-                    if (e.pointerType === 'mouse' && link.getAttribute('title')) {
-                        link._savedTitle = link.getAttribute('title');
-                        link.removeAttribute('title');
-                    }
-                });
-                link.addEventListener('pointerleave', function () {
-                    if (link._savedTitle && !link.getAttribute('title')) link.setAttribute('title', link._savedTitle);
-                });
-            }
-            if (btn) {
-                btn.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    var open = !wrap.classList.contains('is-open');
-                    wrap.classList.toggle('is-open', open);
-                    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                });
-            }
-            document.addEventListener('click', function (e) {
-                if (!wrap.classList.contains('is-open')) return;
-                if (wrap.contains(e.target)) return;
-                wrap.classList.remove('is-open');
-                if (btn) btn.setAttribute('aria-expanded', 'false');
-            });
-            document.addEventListener('keydown', function (e) {
-                if (e.key !== 'Escape' || !wrap.classList.contains('is-open')) return;
-                wrap.classList.remove('is-open');
-                if (btn) btn.setAttribute('aria-expanded', 'false');
-            });
-        }
         function syncStoreLookupLink() {
             var id = shopSelectedBrandId();
             var frozenMaps = {
@@ -810,7 +740,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             };
             var frozenLink = document.getElementById('store-frozen-link');
             var wrap = document.getElementById('store-frozen-wrap');
-            bindStoreFrozenTip();
+            var hint = document.getElementById('store-frozen-hint');
             if (frozenLink) {
                 var fm = frozenMaps[id] || frozenMaps.familymart;
                 frozenLink.href = fm.href;
@@ -820,7 +750,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 frozenLink.hidden = !isStoreBrand();
             }
             if (wrap) wrap.hidden = !isStoreBrand();
-            setStoreFrozenTip(isStoreBrand() ? (STORE_FROZEN_TIP[id] || '') : '');
+            var tip = isStoreBrand() ? (STORE_FROZEN_TIP[id] || '') : '';
+            if (hint) hint.hidden = !tip;
         }
         function onShippingBrandChange() {
             var frozenConfirm = document.getElementById('store-frozen-confirm');
