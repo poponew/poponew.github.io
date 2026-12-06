@@ -61,6 +61,7 @@ window.shopSettings = {
     "homeDeliveryFee": 200,
     "homeDeliveryFree": 1500,
     "homeDeliveryEnabled": false,
+    "b5g1PopularFreeShip": true,
     "minOrder": 299,
     "codLimit": 2000,
     "bulkOrder": 5000,

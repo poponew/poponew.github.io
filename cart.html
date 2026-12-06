@@ -94,6 +94,10 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 <span class="text-stone-600" id="shipping-fee-label">冷凍店取運費：</span>
                 <span class="font-bold" id="shipping-fee-text" style="color:#44403c">NT$ 75</span>
             </div>
+            <div id="b5g1-promo-line" style="display:none;justify-content:space-between;align-items:center;gap:8px">
+                <span class="text-xs font-semibold" style="color:#15803d">🎁 買5送1＋人氣單品 免運</span>
+                <span class="text-xs font-semibold" style="color:#15803d">已套用</span>
+            </div>
             <div id="savings-box" class="hidden space-y-1 pt-1 text-sm">
                 <p class="text-stone-600">本次購物一共省下</p>
                 <div id="savings-discount" class="hidden flex justify-between">
@@ -110,6 +114,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 <span class="text-xl font-bold text-amber-700">NT$ <span id="total-price">0</span></span>
             </div>
             <p id="free-shipping-tip" class="text-xs text-amber-600 text-right font-medium pt-1"></p><p id="bulk-order-tip" class="hidden text-xs text-red-600 font-bold pt-1"></p>
+            <p id="b5g1-promo-hint" class="text-xs text-right font-medium pt-1" style="display:none;color:#92400e"></p>
         </div>
 
         <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-4">
@@ -364,12 +369,12 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "59": { name: "香濃奶油餅乾球", weight: "", note: "8入", url: "btck.html", price: 120 },
             "60": { name: "香濃奶油棒棒餅乾-經典原味", weight: "", note: "1入", url: "btck.html", price: 50 },
             "61": { name: "香濃奶油棒棒餅乾-可可豆", weight: "", note: "1入", url: "btck.html", price: 60 },
-            "62": { name: "布朗尼生巧克力", weight: "", note: "", url: "borch.html", price: 160 },
-            "63": { name: "Oreo巧克力生乳酪棒棒糖蛋糕", weight: "", note: "", url: "obbt.html", price: 185 },
-            "64": { name: "藍莓Oreo漸層生乳酪蛋糕", weight: "", note: "", url: "lmoreo.html", price: 185 },
+            "62": { name: "布朗尼生巧克力", weight: "", note: "", url: "borch.html", price: 160, pop: 1 },
+            "63": { name: "Oreo巧克力生乳酪棒棒糖蛋糕", weight: "", note: "", url: "obbt.html", price: 185, pop: 1 },
+            "64": { name: "藍莓Oreo漸層生乳酪蛋糕", weight: "", note: "", url: "lmoreo.html", price: 185, pop: 1 },
             "65": { name: "小煤炭布朗尼餅乾", weight: "", note: "1入", url: "coal.html", price: 45 },
-            "66": { name: "海鹽焦糖生乳酪巧克力蛋糕", weight: "", note: "", url: "hijt.html", price: 175 },
-            "67": { name: "雙色Oreo乳酪球", weight: "", note: "6入", url: "oreoball.html", price: 145 },
+            "66": { name: "海鹽焦糖生乳酪巧克力蛋糕", weight: "", note: "", url: "hijt.html", price: 175, pop: 1 },
+            "67": { name: "雙色Oreo乳酪球", weight: "", note: "6入", url: "oreoball.html", price: 145, pop: 1 },
             "68": { name: "可可三明治蛋糕", weight: "", note: "2入", url: "ccsmj.html", price: 100 },
             "69": { name: "迷你小司康(小歪歪)", weight: "", note: "11入11種口味", url: "sscone.html", price: 130 },
             "70": { name: "經典原味奶酪司康", weight: "", note: "", url: "mscone.html", price: 90 },
@@ -381,31 +386,31 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "76": { name: "金黃乳酪起司奶酪司康", weight: "", note: "", url: "mscone.html", price: 125 },
             "77": { name: "酷黑藍莓果醬奶酪司康", weight: "", note: "", url: "mscone.html", price: 130 },
             "78": { name: "一口酥迷你布列塔尼", weight: "", note: "3種口味9小顆", url: "sbltn.html", price: 120 },
-            "79": { name: "布朗尼球球", weight: "", note: "6入", url: "blnball.html", price: 100 },
-            "80": { name: "經典原味費南雪", weight: "", note: "", url: "fnc.html", price: 55 },
-            "81": { name: "抹茶費南雪", weight: "", note: "", url: "fnc.html", price: 65 },
-            "82": { name: "可可費南雪", weight: "", note: "", url: "fnc.html", price: 65 },
-            "83": { name: "Lotus生乳酪棒棒糖蛋糕", weight: "", note: "", url: "Lotus.html", price: 200 },
-            "84": { name: "肉桂焦糖蘋果核桃起司蛋糕", weight: "", note: "7吋切片", url: "rgapple.html", price: 180 },
-            "85": { name: "OREO生乳酪獨享杯", weight: "", note: "", url: "oreocup.html", price: 110 },
+            "79": { name: "布朗尼球球", weight: "", note: "6入", url: "blnball.html", price: 100, pop: 1 },
+            "80": { name: "經典原味費南雪", weight: "", note: "", url: "fnc.html", price: 55, pop: 1 },
+            "81": { name: "抹茶費南雪", weight: "", note: "", url: "fnc.html", price: 65, pop: 1 },
+            "82": { name: "可可費南雪", weight: "", note: "", url: "fnc.html", price: 65, pop: 1 },
+            "83": { name: "Lotus生乳酪棒棒糖蛋糕", weight: "", note: "", url: "Lotus.html", price: 200, pop: 1 },
+            "84": { name: "肉桂焦糖蘋果核桃起司蛋糕", weight: "", note: "7吋切片", url: "rgapple.html", price: 180, pop: 1 },
+            "85": { name: "OREO生乳酪獨享杯", weight: "", note: "", url: "oreocup.html", price: 110, pop: 1 },
             "86": { name: "小星星迷你一口小鬆餅", weight: "", note: "5種口味12顆", url: "xxmnb.html", price: 120 },
             "87": { name: "奶油乳酪磅蛋糕", weight: "", note: "", url: "nyrlbdg.html", price: 90 },
             "88": { name: "伯爵茶磅蛋糕", weight: "", note: "", url: "bjcbdg.html", price: 90 },
             "89": { name: "法式巧克力磅蛋糕", weight: "", note: "", url: "qklbdg.html", price: 95 },
             "90": { name: "法式酒漬果乾磅蛋糕", weight: "", note: "", url: "ggbdg.html", price: 95 },
-            "91": { name: "草莓乾布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 150 },
-            "92": { name: "巧克力布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 150 },
+            "91": { name: "草莓乾布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 150, pop: 1 },
+            "92": { name: "巧克力布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 150, pop: 1 },
             "93": { name: "焙茶珍珠糖奶酪司康", weight: "", note: "", url: "mscone.html", price: 125 },
             "94": { name: "迷你小司康(小歪歪)", weight: "", note: "3包特惠價", url: "sscone.html", price: 390, salePrice: 360 },
             "95": { name: "香濃奶油餅乾球", weight: "", note: "3包特惠價", url: "btck.html", price: 360, salePrice: 330 },
             "96": { name: "一口酥迷你布列塔尼", weight: "", note: "3包特惠價", url: "sbltn.html", price: 360, salePrice: 330 },
-            "97": { name: "布朗尼球球", weight: "", note: "3包特惠價", url: "blnball.html", price: 300, salePrice: 270 },
+            "97": { name: "布朗尼球球", weight: "", note: "3包特惠價", url: "blnball.html", price: 300, salePrice: 270, pop: 1 },
             "98": { name: "小星星迷你一口小鬆餅", weight: "", note: "3包特惠價", url: "xxmnb.html", price: 360, salePrice: 330 },
-            "99": { name: "組合包＋迷你小司康(小歪歪)", weight: "", note: "", url: "minimix.html", price: 720, salePrice: 588 },
-            "100": { name: "組合包＋迷你布列塔尼", weight: "", note: "", url: "minimix.html", price: 710, salePrice: 588 },
-            "101": { name: "組合包＋小星星一口小鬆餅", weight: "", note: "", url: "minimix.html", price: 710, salePrice: 588 },
-            "102": { name: "組合包＋香濃奶油餅乾球", weight: "", note: "", url: "minimix.html", price: 710, salePrice: 588 },
-            "103": { name: "組合包＋布朗尼球球", weight: "", note: "", url: "minimix.html", price: 690, salePrice: 588 },
+            "99": { name: "組合包＋迷你小司康(小歪歪)", weight: "", note: "", url: "minimix.html", price: 720, salePrice: 588, b5g1: 1 },
+            "100": { name: "組合包＋迷你布列塔尼", weight: "", note: "", url: "minimix.html", price: 710, salePrice: 588, b5g1: 1 },
+            "101": { name: "組合包＋小星星一口小鬆餅", weight: "", note: "", url: "minimix.html", price: 710, salePrice: 588, b5g1: 1 },
+            "102": { name: "組合包＋香濃奶油餅乾球", weight: "", note: "", url: "minimix.html", price: 710, salePrice: 588, b5g1: 1 },
+            "103": { name: "組合包＋布朗尼球球", weight: "", note: "", url: "minimix.html", price: 690, salePrice: 588, b5g1: 1 },
         };
 
         // RULES-SYNC:BEGIN cart-config
@@ -490,6 +495,31 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         function homeEnabled() {
             var v = (window.shopSettings || {}).homeDeliveryEnabled;
             return v === true || v === 'true' || v === 1 || v === '1';
+        }
+        // 活動免運：買5送1 組合包 + 任一「人氣單品」標籤商品 → 僅全家冷凍店取運費 0（7-11、冷凍宅配不適用）
+        var B5G1_HINT_HREF = 'index.html#%E4%BA%BA%E6%B0%A3%E5%96%AE%E5%93%81';
+        var b5g1FreeShipApplied = false;
+        function b5g1PromoOn() {
+            var v = (window.shopSettings || {}).b5g1PopularFreeShip;
+            return !(v === false || v === 'false' || v === 0 || v === '0');
+        }
+        function b5g1CartState() {
+            var hasBundle = false, hasPopular = false;
+            for (var id in cart) {
+                if (!Object.prototype.hasOwnProperty.call(cart, id)) continue;
+                if (!(cart[id] > 0)) continue;
+                var p = productsLookup[id];
+                if (!p) continue;
+                if (p.b5g1) hasBundle = true;
+                if (p.pop) hasPopular = true;
+            }
+            return { hasBundle: hasBundle, hasPopular: hasPopular };
+        }
+        function selectFamilyMartBrand() {
+            var r = document.querySelector('input[name="shipping_brand"][value="familymart"]');
+            if (!r || r.disabled) return;
+            r.checked = true;
+            onShippingBrandChange();
         }
         var OFFSHORE_RE = /(澎湖|金門|連江|馬祖|南竿|北竿|東引|東莒|綠島|蘭嶼|琉球鄉|小琉球|七美|望安)/;
         function homeFeeBase() {
@@ -883,6 +913,16 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var home = isHomeDelivery();
             syncHomeFeeHint();
             var quote = (isPickup() || noBrand) ? { fee: 0, next: null } : (home ? homeQuote(productSubtotal) : shopCfgQuote(productSubtotal, brand.id));
+            var promoOn = b5g1PromoOn();
+            var promoState = b5g1CartState();
+            var isFamily = !noBrand && shopSelectedBrandId() === 'familymart';
+            var isSeven = !noBrand && shopSelectedBrandId() === 'seveneleven';
+            var promoApplied = false;
+            if (promoOn && isFamily && promoState.hasBundle && promoState.hasPopular && quote.fee > 0) {
+                quote = { fee: 0, next: null };
+                promoApplied = true;
+            }
+            b5g1FreeShipApplied = promoApplied;
             var tiers = isPickup() ? [{ min: 0, fee: 0 }] : (home ? homeTiers() : shopCfgTiers(brand.id));
             var baseFee = (isPickup() || noBrand) ? 0 : (tiers.length ? tiers[0].fee : cfg.shippingFee);
             shippingFee = quote.fee;
@@ -912,12 +952,29 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 } else {
                     tipEl.innerHTML = '冷凍宅配 ' + moneyPlain(homeFeeBase()) + '，僅配送台灣本島，限銀行轉帳';
                 }
+            } else if (promoApplied) {
+                tipEl.innerHTML = '已享免運費唷！（買5送1＋人氣單品，全家冷凍店取）';
             } else {
                 tipEl.innerHTML = window.shopShippingTipHtml
                     ? window.shopShippingTipHtml(productSubtotal, cfg.minOrder, brand.id)
                     : (window.shopShippingTip
                         ? window.shopShippingTip(productSubtotal, cfg.minOrder, brand.id)
                         : ('再買 NT$ ' + (cfg.freeShipping - productSubtotal) + ' 元即享免運費唷！'));
+            }
+            var promoLineEl = document.getElementById('b5g1-promo-line');
+            if (promoLineEl) promoLineEl.style.display = promoApplied ? 'flex' : 'none';
+            var promoHintEl = document.getElementById('b5g1-promo-hint');
+            if (promoHintEl) {
+                if (promoOn && promoState.hasBundle && !promoState.hasPopular && quote.fee > 0 && (isFamily || isSeven)) {
+                    promoHintEl.innerHTML = '🎁 再加購任一人氣單品，選全家冷凍店取即享免運<a href="' + B5G1_HINT_HREF + '" class="underline font-semibold" style="color:#b45309;margin-left:4px;white-space:nowrap">去選人氣單品 ›</a>';
+                    promoHintEl.style.display = 'block';
+                } else if (promoOn && promoState.hasBundle && promoState.hasPopular && isSeven && quote.fee > 0) {
+                    promoHintEl.innerHTML = '🎁 已符合買5送1＋人氣單品免運，改選全家冷凍店取即可免運<button type="button" onclick="selectFamilyMartBrand()" class="underline font-semibold" style="color:#b45309;margin-left:4px;white-space:nowrap;background:none;border:none;padding:0;font:inherit;cursor:pointer">改選全家 ›</button>';
+                    promoHintEl.style.display = 'block';
+                } else {
+                    promoHintEl.innerHTML = '';
+                    promoHintEl.style.display = 'none';
+                }
             }
             var overMax = brandOverGoodsLimit();
             var sevenTip = document.getElementById('seven-limit-tip');
@@ -1202,7 +1259,7 @@ function submitOrder(event) {
                 orderDetailsText += HOME_LABEL + '運費：NT$ ' + shippingFee + '\n';
                 orderDetailsText += '收件地址：' + homeAddressValue() + '\n';
             } else {
-                orderDetailsText += pickupBrand.label + '運費：NT$ ' + shippingFee + '\n';
+                orderDetailsText += pickupBrand.label + '運費：NT$ ' + shippingFee + (b5g1FreeShipApplied && shippingFee === 0 ? '（買5送1＋人氣單品免運）' : '') + '\n';
                 orderDetailsText += '取貨門市：' + storeName + '（店號 ' + storeNo + '）\n';
             }
 
