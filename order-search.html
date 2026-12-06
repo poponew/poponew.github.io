@@ -13,12 +13,12 @@
         gtag('config', 'G-MMGS0E58FW');
     </script>
     <title>訂單狀況查詢 - Poponew手作甜點</title>
-    <meta name="description" content="查詢 Poponew手作甜點訂單對帳與出貨狀態，請輸入訂單編號與訂購時的手機號碼。">
+    <meta name="description" content="查詢 Poponew手作甜點訂單對帳與出貨狀態，可用訂單編號加手機，或手機加 Email 查詢。">
     <meta property="og:site_name" content="Poponew手作甜點">
     <meta property="og:locale" content="zh_TW">
     <meta property="og:type" content="website">
     <meta property="og:title" content="訂單狀況查詢 - Poponew手作甜點">
-    <meta property="og:description" content="查詢 Poponew手作甜點訂單對帳與出貨狀態，請輸入訂單編號與訂購時的手機號碼。">
+    <meta property="og:description" content="查詢 Poponew手作甜點訂單對帳與出貨狀態，可用訂單編號加手機，或手機加 Email 查詢。">
     <meta property="og:image" content="https://poponew.github.io/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -85,6 +85,41 @@
         color: #a8a29e;
         text-align: center;
     }
+    .mode-tabs {
+        display: flex;
+        gap: 4px;
+        padding: 4px;
+        margin-bottom: 1rem;
+        background: #f5f5f4;
+        border-radius: 0.875rem;
+    }
+    .mode-tab {
+        flex: 1 1 0;
+        padding: 9px 6px;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        line-height: 1.3;
+        color: #78716c;
+        background: transparent;
+        border: 0;
+        border-radius: 0.7rem;
+        cursor: pointer;
+        transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .mode-tab[aria-selected="true"] {
+        color: #ffffff;
+        background: #b45309;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+    .mode-panel[hidden] {
+        display: none;
+    }
+    .list-summary {
+        font-size: 0.8125rem;
+        color: #78716c;
+        text-align: center;
+        padding: 2px 0 2px;
+    }
     @media (min-width: 640px) {
         .paid-notice {
             align-items: flex-end;
@@ -137,11 +172,16 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
     <!-- 頁頭標題 (恢復乾淨無按鈕衝突) -->
     <header class="text-center py-6 px-4 bg-white rounded-2xl shadow-sm border border-stone-100 mb-6">
         <h1 class="text-3xl font-extrabold text-amber-800 tracking-wider">🔍 訂單進度查詢</h1>
-        <p class="text-stone-500 mt-2 text-sm px-4">請輸入「訂單編號」與「訂購時的手機號碼」即可查看對帳與出貨狀態</p>
+        <p class="text-stone-500 mt-2 text-sm px-4">可用「訂單編號＋手機」查單筆，或用「手機＋Email」查看全部訂單的對帳與出貨狀態</p>
     </header>
 
         <!-- 搜尋表單區塊 -->
         <div class="bg-white p-6 rounded-2xl shadow-sm border border-stone-200 mb-6">
+            <div class="mode-tabs" role="tablist" aria-label="查詢方式">
+                <button type="button" class="mode-tab" id="tab-order" role="tab" aria-selected="true" aria-controls="panel-order" onclick="setSearchMode('order')">用訂單編號查</button>
+                <button type="button" class="mode-tab" id="tab-contact" role="tab" aria-selected="false" aria-controls="panel-contact" onclick="setSearchMode('contact')">用手機＋Email 查全部訂單</button>
+            </div>
+            <div id="panel-order" class="mode-panel" role="tabpanel" aria-labelledby="tab-order">
             <form onsubmit="searchOrder(event)" class="space-y-4">
                 <div>
                     <label for="search-order-id" class="block text-sm font-medium text-stone-700 mb-1">訂單編號</label>
@@ -161,6 +201,28 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                     <span>🔍 查詢訂單狀況</span>
                 </button>
             </form>
+            </div>
+            <div id="panel-contact" class="mode-panel" role="tabpanel" aria-labelledby="tab-contact" hidden>
+            <form onsubmit="searchByContact(event)" class="space-y-4" novalidate>
+                <div>
+                    <label for="contact-phone" class="block text-sm font-medium text-stone-700 mb-1">訂購時的手機號碼</label>
+                    <input type="tel" id="contact-phone" inputmode="numeric" placeholder="例如：0912345678" required
+                        class="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base"
+                        autocomplete="tel" maxlength="20">
+                </div>
+                <div>
+                    <label for="contact-email" class="block text-sm font-medium text-stone-700 mb-1">訂購時填寫的 Email</label>
+                    <input type="email" id="contact-email" inputmode="email" placeholder="例如：name@gmail.com" required
+                        class="w-full px-4 py-3 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base"
+                        autocomplete="email" autocapitalize="off" spellcheck="false" maxlength="100">
+                </div>
+                <p class="text-xs text-stone-400 leading-relaxed">請填寫結帳時使用的 Email（訂購確認信寄到的那個信箱）。手機和 Email 都要相符，才會列出您的訂單。</p>
+                <button type="submit" id="contact-btn"
+                    class="w-full bg-amber-700 hover:bg-amber-800 text-white font-bold py-3 px-4 rounded-xl transition duration-200 shadow-md flex items-center justify-center gap-2">
+                    <span>🔍 查詢我的全部訂單</span>
+                </button>
+            </form>
+            </div>
         </div>
 
         <!-- 查詢結果區塊 -->
@@ -473,6 +535,101 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             }
         }
 
+        // ---- 第二種查法：手機＋Email 查全部訂單 ----
+        function setSearchMode(mode) {
+            const isContact = mode === 'contact';
+            document.getElementById('panel-order').hidden = isContact;
+            document.getElementById('panel-contact').hidden = !isContact;
+            document.getElementById('tab-order').setAttribute('aria-selected', isContact ? 'false' : 'true');
+            document.getElementById('tab-contact').setAttribute('aria-selected', isContact ? 'true' : 'false');
+            document.getElementById('result-container').textContent = '';
+        }
+
+        function normalizeEmailInput(value) {
+            let s = String(value || '');
+            if (s.normalize) s = s.normalize('NFKC');
+            return s.replace(/[\u200b-\u200d\ufeff]/g, '').trim().toLowerCase();
+        }
+        function isValidEmailInput(value) {
+            return /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(value);
+        }
+
+        async function lookupContactOnce(phone, email) {
+            const res = await fetchWithTimeout(ORDER_LOOKUP_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'order_lookup_contact', customer_phone: phone, customer_email: email })
+            }, ORDER_LOOKUP_TIMEOUT_MS);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const text = String(await res.text() || '').replace(/^\uFEFF/, '').trim();
+            let data = null;
+            try { data = JSON.parse(text); } catch (e) { data = null; }
+            if (!data || typeof data !== 'object') throw new Error('bad response');
+            return data;
+        }
+
+        // 把多筆訂單疊成卡片；每張卡直接重用單筆查詢的 renderOrder
+        function renderOrderList(box, data, phone) {
+            box.textContent = '';
+            const orders = Array.isArray(data.orders) ? data.orders.slice() : [];
+            orders.sort(function(a, b) { return parseOrderDate(b.order_time) - parseOrderDate(a.order_time); });
+            const total = parseInt(data.count, 10) || orders.length;
+            let summary = '找到 ' + total + ' 筆訂單（新的在上面）';
+            if (data.truncated) summary = '共 ' + total + ' 筆訂單，以下顯示最近 ' + orders.length + ' 筆；更早的訂單請用訂單編號查詢，或透過官方 LINE 詢問';
+            box.appendChild(el('p', 'list-summary', summary));
+            orders.forEach(function(o) {
+                const slot = el('div');
+                box.appendChild(slot);
+                renderOrder(slot, o, phone);
+            });
+        }
+
+        async function searchByContact(event) {
+            event.preventDefault();
+            const phone = normalizePhoneInput(document.getElementById('contact-phone').value);
+            const email = normalizeEmailInput(document.getElementById('contact-email').value);
+            const resultContainer = document.getElementById('result-container');
+            const btn = document.getElementById('contact-btn');
+
+            if (!phone || !email) {
+                alert('請輸入手機號碼與 Email！');
+                return;
+            }
+            if (!/^09\d{8}$/.test(phone) && !/^9\d{8}$/.test(phone)) {
+                alert('手機號碼格式不正確，請輸入 09 開頭的 10 碼手機號碼');
+                return;
+            }
+            if (!isValidEmailInput(email)) {
+                alert('Email 格式不正確，請確認後再輸入');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.textContent = '查詢中...';
+            showMessage(resultContainer, 'info', '⏳ 查詢中...請稍候');
+
+            try {
+                const data = await lookupContactOnce(phone, email);
+                if (data && data.found === true && Array.isArray(data.orders) && data.orders.length) {
+                    renderOrderList(resultContainer, data, phone);
+                } else if (data && data.ok === false && data.error === 'rate_limited') {
+                    showMessage(resultContainer, 'warn', '查詢次數太多了 😅', '為了保護訂單資料，請約 10 分鐘後再試，或透過官方 LINE（@534euhut）詢問。');
+                } else if (data && data.ok === false && data.error === 'missing_credentials') {
+                    showMessage(resultContainer, 'warn', '請輸入手機號碼與 Email', '兩個欄位都要填才能查詢。');
+                } else if (data && data.ok === false) {
+                    showMessage(resultContainer, 'error', '❌ 查詢系統暫時無法使用', '請稍後再試，或透過官方 LINE（@534euhut）詢問。');
+                } else {
+                    showMessage(resultContainer, 'warn', '查無對應的訂單紀錄 😅', '請確認手機號碼與 Email 是否和結帳時填寫的一致；也可以改用訂單編號查詢。');
+                }
+            } catch (err) {
+                console.error(err);
+                showMessage(resultContainer, 'error', '❌ 連線查詢失敗', '請確認網路連線後再試一次，或透過官方 LINE（@534euhut）詢問。');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🔍 查詢我的全部訂單';
+            }
+        }
+
         // 從連結帶入訂單編號／手機（只預填，不自動查詢）
         (function prefillFromUrl() {
             try {
@@ -481,6 +638,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 const tel = q.get('phone');
                 if (id) document.getElementById('search-order-id').value = normalizeOrderId(id).slice(0, 30);
                 if (tel) document.getElementById('search-phone').value = normalizePhoneInput(tel).slice(0, 20);
+                if (tel) document.getElementById('contact-phone').value = normalizePhoneInput(tel).slice(0, 20);
+                if (q.get('mode') === 'contact') setSearchMode('contact');
             } catch (e) {}
         })();
 
