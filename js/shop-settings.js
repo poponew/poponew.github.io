@@ -61,15 +61,15 @@ window.shopSettings = {
     "homeDeliveryFee": 200,
     "homeDeliveryFree": 1500,
     "homeDeliveryEnabled": false,
-    "b5g1PopularFreeShip": true,
+    "b5g1PopularFreeShip": false,
     "minOrder": 299,
     "codLimit": 2000,
     "bulkOrder": 5000,
     "discountFold": 10,
     "discountStart": "",
     "discountEnd": "",
-    "ordersPaused": false,
-    "ordersPausedNote": "手工甜點趕製中 (｡ŏ_ŏ)，並新增付款及運送方式。目前暫停接單。已下單不受影響。恢復下單時會在官方 LINE 推播唷~",
+    "ordersPaused": true,
+    "ordersPausedNote": "手工甜點趕製中 (｡ŏ_ŏ)，目前暫停接單。已下單不受影響。恢復下單時會在官方 LINE 推播唷~",
     "newAutoPin": false,
     "footerLinks": [
         {

@@ -7,10 +7,36 @@
         }
     }
 
+    var CART_VER = "2";
+    var RETIRED_CART_IDS = ["100", "101", "102", "103"];
+
+    // 舊版購物車可能還留著已刪除的編號（100–103），第一次載入新版頁面時清掉，避免日後編號被重新使用而對錯商品
+    function migrateCart() {
+        try {
+            if (localStorage.getItem("poponew_cart_ver") === CART_VER) return false;
+            var stored = loadCart();
+            var changed = false;
+            RETIRED_CART_IDS.forEach(function (id) {
+                if (stored[id] != null) { delete stored[id]; changed = true; }
+                if (window.cart && typeof window.cart === "object" && window.cart[id] != null) { delete window.cart[id]; changed = true; }
+            });
+            if (changed) localStorage.setItem("poponew_cart", JSON.stringify(stored));
+            localStorage.setItem("poponew_cart_ver", CART_VER);
+            return changed;
+        } catch (e) { return false; }
+    }
+
     function persistCart() {
         if (window.cart && typeof window.cart === "object") {
             try {
                 localStorage.setItem("poponew_cart", JSON.stringify(window.cart));
+                if (window.allProductsNames && typeof window.allProductsNames === "object") {
+                    var names = {};
+                    for (var id in window.cart) {
+                        if (Object.prototype.hasOwnProperty.call(window.cart, id) && window.allProductsNames[id] != null) names[id] = window.allProductsNames[id];
+                    }
+                    localStorage.setItem("poponew_cart_names", JSON.stringify(names));
+                }
             } catch (e) {}
         }
     }
@@ -40,6 +66,7 @@
         if (typeof window.poponewRefreshCart === "function") window.poponewRefreshCart(stored);
     }
 
+    if (migrateCart()) syncFromStorage();
     window.addEventListener("pagehide", persistCart);
     window.addEventListener("pageshow", syncFromStorage);
     document.addEventListener("visibilitychange", function () {

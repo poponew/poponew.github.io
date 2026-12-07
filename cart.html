@@ -83,7 +83,9 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             🛒 您的購物清單
         </h1>
 
+        <p id="cart-notice" class="hidden text-xs font-semibold rounded-lg px-3 py-2 mb-3" style="background:#fffbeb;border:1px solid #fcd34d;color:#92400e"></p>
         <div id="cart-items" class="space-y-3 mb-5"></div>
+        <p id="gift-problem" class="hidden text-xs font-semibold rounded-lg px-3 py-2 mb-3" style="background:#fef2f2;border:1px solid #fecaca;color:#b91c1c"></p>
 
         <div class="p-4 bg-amber-50 rounded-xl border border-amber-100 mb-5 space-y-2 text-sm">
             <div class="flex justify-between">
@@ -95,7 +97,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 <span class="font-bold" id="shipping-fee-text" style="color:#44403c">NT$ 75</span>
             </div>
             <div id="b5g1-promo-line" style="display:none;justify-content:space-between;align-items:center;gap:8px">
-                <span class="text-xs font-semibold" style="color:#15803d">🎁 買5送1＋人氣單品 免運</span>
+                <span class="text-xs font-semibold" style="color:#15803d">🎁 買5送1＋指定加購 免運</span>
                 <span class="text-xs font-semibold" style="color:#15803d">已套用</span>
             </div>
             <div id="savings-box" class="hidden space-y-1 pt-1 text-sm">
@@ -369,12 +371,12 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "59": { name: "香濃奶油餅乾球", weight: "", note: "8入", url: "btck.html", price: 120 },
             "60": { name: "香濃奶油棒棒餅乾-經典原味", weight: "", note: "1入", url: "btck.html", price: 50 },
             "61": { name: "香濃奶油棒棒餅乾-可可豆", weight: "", note: "1入", url: "btck.html", price: 60 },
-            "62": { name: "布朗尼生巧克力", weight: "", note: "", url: "borch.html", price: 160, pop: 1 },
-            "63": { name: "Oreo巧克力生乳酪棒棒糖蛋糕", weight: "", note: "", url: "obbt.html", price: 185, pop: 1 },
-            "64": { name: "藍莓Oreo漸層生乳酪蛋糕", weight: "", note: "", url: "lmoreo.html", price: 185, pop: 1 },
+            "62": { name: "布朗尼生巧克力", weight: "", note: "", url: "borch.html", price: 160, addon: 1, gift: "布朗尼生巧克力" },
+            "63": { name: "Oreo巧克力生乳酪棒棒糖蛋糕", weight: "", note: "", url: "obbt.html", price: 185, addon: 1, gift: "Oreo巧克力生乳酪棒棒糖蛋糕" },
+            "64": { name: "藍莓Oreo漸層生乳酪蛋糕", weight: "", note: "", url: "lmoreo.html", price: 185, addon: 1, gift: "藍莓Oreo漸層生乳酪蛋糕" },
             "65": { name: "小煤炭布朗尼餅乾", weight: "", note: "1入", url: "coal.html", price: 45 },
-            "66": { name: "海鹽焦糖生乳酪巧克力蛋糕", weight: "", note: "", url: "hijt.html", price: 175, pop: 1 },
-            "67": { name: "雙色Oreo乳酪球", weight: "", note: "6入", url: "oreoball.html", price: 145, pop: 1 },
+            "66": { name: "海鹽焦糖生乳酪巧克力蛋糕", weight: "", note: "", url: "hijt.html", price: 175, addon: 1, gift: "海鹽焦糖生乳酪巧克力蛋糕" },
+            "67": { name: "雙色Oreo乳酪球", weight: "", note: "6入", url: "oreoball.html", price: 145, addon: 1, gift: "雙色Oreo乳酪球" },
             "68": { name: "可可三明治蛋糕", weight: "", note: "2入", url: "ccsmj.html", price: 100 },
             "69": { name: "迷你小司康(小歪歪)", weight: "", note: "11入11種口味", url: "sscone.html", price: 130 },
             "70": { name: "經典原味奶酪司康", weight: "", note: "", url: "mscone.html", price: 90 },
@@ -386,31 +388,27 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "76": { name: "金黃乳酪起司奶酪司康", weight: "", note: "", url: "mscone.html", price: 125 },
             "77": { name: "酷黑藍莓果醬奶酪司康", weight: "", note: "", url: "mscone.html", price: 130 },
             "78": { name: "一口酥迷你布列塔尼", weight: "", note: "3種口味9小顆", url: "sbltn.html", price: 120 },
-            "79": { name: "布朗尼球球", weight: "", note: "6入", url: "blnball.html", price: 100, pop: 1 },
-            "80": { name: "經典原味費南雪", weight: "", note: "", url: "fnc.html", price: 55, pop: 1 },
-            "81": { name: "抹茶費南雪", weight: "", note: "", url: "fnc.html", price: 65, pop: 1 },
-            "82": { name: "可可費南雪", weight: "", note: "", url: "fnc.html", price: 65, pop: 1 },
-            "83": { name: "Lotus生乳酪棒棒糖蛋糕", weight: "", note: "", url: "Lotus.html", price: 200, pop: 1 },
-            "84": { name: "肉桂焦糖蘋果核桃起司蛋糕", weight: "", note: "7吋切片", url: "rgapple.html", price: 180, pop: 1 },
-            "85": { name: "OREO生乳酪獨享杯", weight: "", note: "", url: "oreocup.html", price: 110, pop: 1 },
+            "79": { name: "布朗尼球球", weight: "", note: "6入", url: "blnball.html", price: 100, addon: 1, gift: "布朗尼球球" },
+            "80": { name: "經典原味費南雪", weight: "", note: "", url: "fnc.html", price: 55, addon: 1, gift: "費南雪金磚蛋糕－經典原味" },
+            "81": { name: "抹茶費南雪", weight: "", note: "", url: "fnc.html", price: 65, addon: 1, gift: "費南雪金磚蛋糕－抹茶" },
+            "82": { name: "可可費南雪", weight: "", note: "", url: "fnc.html", price: 65, addon: 1, gift: "費南雪金磚蛋糕－可可" },
+            "83": { name: "Lotus生乳酪棒棒糖蛋糕", weight: "", note: "", url: "Lotus.html", price: 200, addon: 1, gift: "Lotus生乳酪棒棒糖蛋糕" },
+            "84": { name: "肉桂焦糖蘋果核桃起司蛋糕", weight: "", note: "7吋切片", url: "rgapple.html", price: 180, addon: 1, gift: "肉桂焦糖蘋果核桃起司蛋糕" },
+            "85": { name: "OREO生乳酪獨享杯", weight: "", note: "", url: "oreocup.html", price: 110, addon: 1, gift: "OREO生乳酪獨享杯" },
             "86": { name: "小星星迷你一口小鬆餅", weight: "", note: "5種口味12顆", url: "xxmnb.html", price: 120 },
             "87": { name: "奶油乳酪磅蛋糕", weight: "", note: "", url: "nyrlbdg.html", price: 90 },
             "88": { name: "伯爵茶磅蛋糕", weight: "", note: "", url: "bjcbdg.html", price: 90 },
             "89": { name: "法式巧克力磅蛋糕", weight: "", note: "", url: "qklbdg.html", price: 95 },
             "90": { name: "法式酒漬果乾磅蛋糕", weight: "", note: "", url: "ggbdg.html", price: 95 },
-            "91": { name: "草莓乾布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 150, pop: 1 },
-            "92": { name: "巧克力布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 150, pop: 1 },
+            "91": { name: "草莓乾布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 150, addon: 1, gift: "草莓乾布朗尼俄羅斯棉花糖" },
+            "92": { name: "巧克力布朗尼俄羅斯棉花糖", weight: "", note: "", url: "qklbln.html", price: 150, addon: 1, gift: "巧克力布朗尼俄羅斯棉花糖" },
             "93": { name: "焙茶珍珠糖奶酪司康", weight: "", note: "", url: "mscone.html", price: 125 },
             "94": { name: "迷你小司康(小歪歪)", weight: "", note: "3包特惠價", url: "sscone.html", price: 390, salePrice: 360 },
             "95": { name: "香濃奶油餅乾球", weight: "", note: "3包特惠價", url: "btck.html", price: 360, salePrice: 330 },
             "96": { name: "一口酥迷你布列塔尼", weight: "", note: "3包特惠價", url: "sbltn.html", price: 360, salePrice: 330 },
-            "97": { name: "布朗尼球球", weight: "", note: "3包特惠價", url: "blnball.html", price: 300, salePrice: 270, pop: 1 },
+            "97": { name: "布朗尼球球", weight: "", note: "3包特惠價", url: "blnball.html", price: 300, salePrice: 270, addon: 1 },
             "98": { name: "小星星迷你一口小鬆餅", weight: "", note: "3包特惠價", url: "xxmnb.html", price: 360, salePrice: 330 },
-            "99": { name: "組合包＋迷你小司康(小歪歪)", weight: "", note: "", url: "minimix.html", price: 720, salePrice: 588, b5g1: 1 },
-            "100": { name: "組合包＋迷你布列塔尼", weight: "", note: "", url: "minimix.html", price: 710, salePrice: 588, b5g1: 1 },
-            "101": { name: "組合包＋小星星一口小鬆餅", weight: "", note: "", url: "minimix.html", price: 710, salePrice: 588, b5g1: 1 },
-            "102": { name: "組合包＋香濃奶油餅乾球", weight: "", note: "", url: "minimix.html", price: 710, salePrice: 588, b5g1: 1 },
-            "103": { name: "組合包＋布朗尼球球", weight: "", note: "", url: "minimix.html", price: 690, salePrice: 588, b5g1: 1 },
+            "99": { name: "迷你一口酥綜合組（5入）", weight: "", note: "", url: "minimix.html", price: 588, b5g1: 1 },
         };
 
         // RULES-SYNC:BEGIN cart-config
@@ -481,6 +479,62 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             }
         }
         let cart = readStoredCart();
+
+        // 購物車清理：商品編號已不存在、或名稱和目前不同（編號被重新使用）的品項一律移除
+        var GIFT_KEY = 'poponew_gifts';
+        var CART_VER = '2';
+        var RETIRED_CART_IDS = ['100', '101', '102', '103'];
+        var cartNotice = '';
+        function sanitizeCart() {
+            var removed = false, changed = false;
+            var names = {};
+            try { names = JSON.parse(localStorage.getItem('poponew_cart_names') || '{}') || {}; } catch (e) { names = {}; }
+            var stamped = false;
+            try { stamped = localStorage.getItem('poponew_cart_ver') === CART_VER; } catch (e) {}
+            Object.keys(cart).forEach(function (id) {
+                var p = productsLookup[id];
+                var stale = !p
+                    || (!stamped && RETIRED_CART_IDS.indexOf(String(id)) !== -1)
+                    || (names[id] != null && String(names[id]) !== String(p.name));
+                if (stale) { delete cart[id]; removed = true; changed = true; return; }
+                if (p.b5g1 && cart[id] > 1) { cart[id] = 1; changed = true; }
+            });
+            var nextNames = {};
+            Object.keys(cart).forEach(function (id) { nextNames[id] = productsLookup[id].name; });
+            try {
+                localStorage.setItem('poponew_cart_names', JSON.stringify(nextNames));
+                localStorage.setItem('poponew_cart_ver', CART_VER);
+                if (changed) localStorage.setItem('poponew_cart', JSON.stringify(cart));
+            } catch (e) {}
+            if (removed) cartNotice = '部分商品已更新，已從購物車移除';
+        }
+        sanitizeCart();
+        function readGifts() {
+            try {
+                var o = JSON.parse(localStorage.getItem(GIFT_KEY) || '{}');
+                return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
+            } catch (e) { return {}; }
+        }
+        // 綜合組的贈品：id 必須還在對照表、仍是可選贈品、名稱相同才算有效
+        function validGiftFor(bundleId) {
+            var g = readGifts()[bundleId];
+            if (!g || g.id == null) return null;
+            var gp = productsLookup[String(g.id)];
+            if (!gp || !gp.gift || String(gp.gift) !== String(g.label)) return null;
+            return { id: String(g.id), label: String(gp.gift), name: gp.name };
+        }
+        function cartGiftProblem() {
+            var bad = false;
+            Object.keys(cart).forEach(function (id) {
+                var p = productsLookup[id];
+                if (p && p.b5g1 && cart[id] > 0 && !validGiftFor(id) && hasAnyGiftChoice()) bad = true;
+            });
+            return bad;
+        }
+        function hasAnyGiftChoice() {
+            for (var k in productsLookup) { if (Object.prototype.hasOwnProperty.call(productsLookup, k) && productsLookup[k].gift) return true; }
+            return false;
+        }
         let productSubtotal = 0;
         let shippingFee = shopCfg().shippingFee;
 
@@ -496,8 +550,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var v = (window.shopSettings || {}).homeDeliveryEnabled;
             return v === true || v === 'true' || v === 1 || v === '1';
         }
-        // 活動免運：買5送1 組合包 + 任一「人氣單品」標籤商品 → 僅全家冷凍店取運費 0（7-11、冷凍宅配不適用）
-        var B5G1_HINT_HREF = 'index.html#%E4%BA%BA%E6%B0%A3%E5%96%AE%E5%93%81';
+        // 活動免運：買5送1 組合包 + 任一指定加購商品 → 僅全家冷凍店取運費 0（7-11、冷凍宅配不適用）
+        var B5G1_HINT_HREF = 'minimix.html#gift-picker';
         var b5g1FreeShipApplied = false;
         function b5g1PromoOn() {
             var v = (window.shopSettings || {}).b5g1PopularFreeShip;
@@ -511,7 +565,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 var p = productsLookup[id];
                 if (!p) continue;
                 if (p.b5g1) hasBundle = true;
-                if (p.pop) hasPopular = true;
+                if (p.addon) hasPopular = true;
             }
             return { hasBundle: hasBundle, hasPopular: hasPopular };
         }
@@ -871,18 +925,28 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 var weightHtml = weightText
                     ? `<p class="text-[12px] text-stone-400 mt-0.5">約 ${cartText(weightText)}${/g$/i.test(weightText) ? '' : 'g'}</p>`
                     : '';
+                var giftHtml = '';
+                var plusStyle = '';
+                if (p.b5g1) {
+                    var gift = validGiftFor(id);
+                    giftHtml = gift
+                        ? `<p class="text-sm font-semibold mt-0.5" style="color:#b45309">＋贈品：${cartText(gift.label)} <a href="minimix.html#gift-picker" class="underline text-xs font-medium text-stone-500 ml-1 whitespace-nowrap">更換</a></p>`
+                        : (hasAnyGiftChoice() ? `<p class="text-sm font-semibold mt-0.5" style="color:#b91c1c">尚未選擇贈品 <a href="minimix.html#gift-picker" class="underline text-xs font-medium ml-1 whitespace-nowrap">去選贈品 ›</a></p>` : '');
+                    plusStyle = ' style="opacity:0.35"';
+                }
 
                 container.innerHTML += `
                     <div class="flex items-center justify-between p-3 bg-stone-50 rounded-xl border border-stone-200">
                         <div class="pr-2">
                             <h3 class="font-medium text-stone-800 text-sm">${nameHtml}</h3>
+                            ${giftHtml}
                             ${weightHtml}
                             <p class="cart-unit-price text-amber-700 font-semibold mt-0.5">${priceLine}</p>
                         </div>
                         <div class="flex items-center gap-3 shrink-0">
                             <button type="button" onclick="changeQty('${id}', -1)" class="w-8 h-8 rounded-lg border bg-white flex items-center justify-center font-bold text-base shadow-sm active:bg-stone-100">-</button>
                             <span class="w-5 text-center text-sm font-semibold">${qty}</span>
-                            <button type="button" onclick="changeQty('${id}', 1)" class="w-8 h-8 rounded-lg border bg-white flex items-center justify-center font-bold text-base shadow-sm active:bg-stone-100">+</button>
+                            <button type="button" onclick="changeQty('${id}', 1)"${plusStyle} class="w-8 h-8 rounded-lg border bg-white flex items-center justify-center font-bold text-base shadow-sm active:bg-stone-100">+</button>
                         </div>
                     </div>
                 `;
@@ -904,6 +968,26 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             } else {
                 document.getElementById('submit-btn').disabled = false;
                 document.getElementById('submit-btn').classList.remove('bg-stone-300', 'cursor-not-allowed');
+            }
+            var giftBad = cartGiftProblem();
+            var giftProblemEl = document.getElementById('gift-problem');
+            if (giftProblemEl) {
+                if (giftBad) {
+                    giftProblemEl.innerHTML = '迷你一口酥綜合組還沒選贈品，或原本的贈品已更新。請先<a href="minimix.html#gift-picker" class="underline">回綜合組頁面選一樣贈品</a>。';
+                    giftProblemEl.classList.remove('hidden');
+                } else {
+                    giftProblemEl.innerHTML = '';
+                    giftProblemEl.classList.add('hidden');
+                }
+            }
+            if (giftBad) {
+                document.getElementById('submit-btn').disabled = true;
+                document.getElementById('submit-btn').classList.add('bg-stone-300', 'cursor-not-allowed');
+            }
+            var noticeEl = document.getElementById('cart-notice');
+            if (noticeEl) {
+                if (cartNotice) { noticeEl.textContent = cartNotice; noticeEl.classList.remove('hidden'); }
+                else { noticeEl.textContent = ''; noticeEl.classList.add('hidden'); }
             }
             if (window.shopLockCheckoutButtons) window.shopLockCheckoutButtons();
 
@@ -953,7 +1037,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                     tipEl.innerHTML = '冷凍宅配 ' + moneyPlain(homeFeeBase()) + '，僅配送台灣本島，限銀行轉帳';
                 }
             } else if (promoApplied) {
-                tipEl.innerHTML = '已享免運費唷！（買5送1＋人氣單品，全家冷凍店取）';
+                tipEl.innerHTML = '已享免運費唷！（買5送1＋指定加購，全家冷凍店取）';
             } else {
                 tipEl.innerHTML = window.shopShippingTipHtml
                     ? window.shopShippingTipHtml(productSubtotal, cfg.minOrder, brand.id)
@@ -966,10 +1050,10 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var promoHintEl = document.getElementById('b5g1-promo-hint');
             if (promoHintEl) {
                 if (promoOn && promoState.hasBundle && !promoState.hasPopular && quote.fee > 0 && (isFamily || isSeven)) {
-                    promoHintEl.innerHTML = '🎁 再加購任一人氣單品，選全家冷凍店取即享免運<a href="' + B5G1_HINT_HREF + '" class="underline font-semibold" style="color:#b45309;margin-left:4px;white-space:nowrap">去選人氣單品 ›</a>';
+                    promoHintEl.innerHTML = '🎁 再加購任一指定加購商品，選全家冷凍店取即享免運<a href="' + B5G1_HINT_HREF + '" class="underline font-semibold" style="color:#b45309;margin-left:4px;white-space:nowrap">去加購區選 ›</a>';
                     promoHintEl.style.display = 'block';
                 } else if (promoOn && promoState.hasBundle && promoState.hasPopular && isSeven && quote.fee > 0) {
-                    promoHintEl.innerHTML = '🎁 已符合買5送1＋人氣單品免運，改選全家冷凍店取即可免運<button type="button" onclick="selectFamilyMartBrand()" class="underline font-semibold" style="color:#b45309;margin-left:4px;white-space:nowrap;background:none;border:none;padding:0;font:inherit;cursor:pointer">改選全家 ›</button>';
+                    promoHintEl.innerHTML = '🎁 已符合買5送1＋指定加購免運，改選全家冷凍店取即可免運<button type="button" onclick="selectFamilyMartBrand()" class="underline font-semibold" style="color:#b45309;margin-left:4px;white-space:nowrap;background:none;border:none;padding:0;font:inherit;cursor:pointer">改選全家 ›</button>';
                     promoHintEl.style.display = 'block';
                 } else {
                     promoHintEl.innerHTML = '';
@@ -1041,6 +1125,8 @@ document.getElementById('subtotal-price').innerText = productSubtotal;
         }
 
         function changeQty(id, change) {
+            var lp = productsLookup[id];
+            if (lp && lp.b5g1 && change > 0) { alert('綜合組每筆限一組唷'); return; }
             var prevQty = cart[id] || 0;
             cart[id] = prevQty + change;
             if(cart[id]>20){cart[id]=20; alert('單品數量上限為20');}
@@ -1170,6 +1256,10 @@ function submitOrder(event) {
                 return;
             }
 
+            if (cartGiftProblem()) {
+                alert('❌ 迷你一口酥綜合組還沒選贈品，請先回綜合組頁面選一樣贈品');
+                return;
+            }
             const phoneInput = document.getElementById('phone');
             const phoneValue = phoneInput.value.trim();
             const phonePattern = /^09\d{8}$/;
@@ -1248,7 +1338,12 @@ function submitOrder(event) {
                     var note = String(p.note || '').trim();
                     var weight = String(p.weight || '').trim();
                     var weightPart = weight ? (' (約 ' + weight + (/g$/i.test(weight) ? '' : 'g') + ')') : '';
-                    orderDetailsText += `${p.name}${note ? '（' + note + '）' : ''}${weightPart} x ${qty} (NT$ ${saleUnit(p.price, p.salePrice) * qty})\n`;
+                    var giftPart = '';
+                    if (p.b5g1) {
+                        var giftSel = validGiftFor(id);
+                        if (giftSel) giftPart = '｜贈品：' + giftSel.label;
+                    }
+                    orderDetailsText += `${p.name}${giftPart}${note ? '（' + note + '）' : ''}${weightPart} x ${qty} (NT$ ${saleUnit(p.price, p.salePrice) * qty})\n`;
                 }
             }
             var pickupBrand = shopSelectedBrand();
@@ -1259,7 +1354,7 @@ function submitOrder(event) {
                 orderDetailsText += HOME_LABEL + '運費：NT$ ' + shippingFee + '\n';
                 orderDetailsText += '收件地址：' + homeAddressValue() + '\n';
             } else {
-                orderDetailsText += pickupBrand.label + '運費：NT$ ' + shippingFee + (b5g1FreeShipApplied && shippingFee === 0 ? '（買5送1＋人氣單品免運）' : '') + '\n';
+                orderDetailsText += pickupBrand.label + '運費：NT$ ' + shippingFee + (b5g1FreeShipApplied && shippingFee === 0 ? '（買5送1＋指定加購免運）' : '') + '\n';
                 orderDetailsText += '取貨門市：' + storeName + '（店號 ' + storeNo + '）\n';
             }
 
@@ -1443,6 +1538,8 @@ function submitOrder(event) {
             }
             var purchaseValue = productSubtotal + shippingFee;
             localStorage.removeItem('poponew_cart');
+            localStorage.removeItem('poponew_gifts');
+            localStorage.removeItem('poponew_cart_names');
             if (window.fbq) fbq("track", "Purchase", { value: purchaseValue, currency: "TWD" });
             if (typeof gtag === "function") gtag("event", "purchase", { transaction_id: String(orderId || ""), value: purchaseValue, shipping: shippingFee, shipping_brand: shopSelectedBrandId(), shipping_tier: shopSelectedBrand().label, currency: "TWD", items: purchaseItems });
         }
