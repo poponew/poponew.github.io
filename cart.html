@@ -410,6 +410,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             "98": { name: "小星星迷你一口小鬆餅", weight: "", note: "3包特惠價", url: "xxmnb.html", price: 360, salePrice: 330 },
             "99": { name: "迷你一口酥綜合組（5入）", weight: "", note: "", url: "minimix.html", price: 588, b5g1: 1 },
         };
+        const PROMO_CAMPAIGNS = [{"id":"promo1","url":"minimix.html","bundles":[99],"limit":true,"limitMsg":"綜合組每筆限一組唷","cartMsg":"迷你一口酥綜合組還沒選贈品，或原本的贈品已更新。請先回綜合組頁面選一樣贈品。","gifts":{"62":"布朗尼生巧克力","63":"Oreo巧克力生乳酪棒棒糖蛋糕","64":"藍莓Oreo漸層生乳酪蛋糕","66":"海鹽焦糖生乳酪巧克力蛋糕","67":"雙色Oreo乳酪球","79":"布朗尼球球","80":"費南雪金磚蛋糕－經典原味","81":"費南雪金磚蛋糕－抹茶","82":"費南雪金磚蛋糕－可可","83":"Lotus生乳酪棒棒糖蛋糕","84":"肉桂焦糖蘋果核桃起司蛋糕","85":"OREO生乳酪獨享杯","91":"草莓乾布朗尼俄羅斯棉花糖","92":"巧克力布朗尼俄羅斯棉花糖"}}];
 
         // RULES-SYNC:BEGIN cart-config
         function shopCfg() {
@@ -497,7 +498,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                     || (!stamped && RETIRED_CART_IDS.indexOf(String(id)) !== -1)
                     || (names[id] != null && String(names[id]) !== String(p.name));
                 if (stale) { delete cart[id]; removed = true; changed = true; return; }
-                if (p.b5g1 && cart[id] > 1) { cart[id] = 1; changed = true; }
+                if (p.b5g1 && promoLimitOne(id) && cart[id] > 1) { cart[id] = 1; changed = true; }
             });
             var nextNames = {};
             Object.keys(cart).forEach(function (id) { nextNames[id] = productsLookup[id].name; });
@@ -515,19 +516,69 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {};
             } catch (e) { return {}; }
         }
-        // 綜合組的贈品：id 必須還在對照表、仍是可選贈品、名稱相同才算有效
+        // 促銷活動（後台「促銷活動」產生 PROMO_CAMPAIGNS）：哪些組合要送贈品、可選哪些贈品、是否每筆限一組
+        function promoList() {
+            return (typeof PROMO_CAMPAIGNS !== 'undefined' && Array.isArray(PROMO_CAMPAIGNS)) ? PROMO_CAMPAIGNS : [];
+        }
+        function promoForBundle(id) {
+            var n = parseInt(id, 10) || 0;
+            var list = promoList();
+            for (var i = 0; i < list.length; i++) {
+                if ((list[i].bundles || []).indexOf(n) !== -1) return list[i];
+            }
+            return null;
+        }
+        function promoLimitOne(id) {
+            var c = promoForBundle(id);
+            return c ? c.limit !== false : true;
+        }
+        function promoLimitMsg(id) {
+            var c = promoForBundle(id);
+            return (c && c.limitMsg) || '每筆限一組唷';
+        }
+        function promoGiftRequired(id) {
+            var c = promoForBundle(id);
+            if (!c) return hasAnyGiftChoice();
+            for (var k in (c.gifts || {})) { if (Object.prototype.hasOwnProperty.call(c.gifts, k)) return true; }
+            return false;
+        }
+        function promoGiftHref(id) {
+            var c = promoForBundle(id);
+            return cartPageUrl((c && c.url) || 'minimix.html') + '#gift-picker';
+        }
+        function promoCartMsg(id) {
+            var c = promoForBundle(id);
+            return (c && c.cartMsg) || '還沒選贈品，或原本的贈品已更新。請先回活動頁面選一樣贈品。';
+        }
+        function promoProblemHtml(id) {
+            var t = promoCartMsg(id);
+            var href = promoGiftHref(id);
+            var at = t.indexOf('請先');
+            if (at >= 0 && at + 2 < t.length) {
+                var rest = t.slice(at + 2);
+                var end = /[。！!]$/.test(rest) ? rest.slice(-1) : '';
+                var core = end ? rest.slice(0, -1) : rest;
+                return cartText(t.slice(0, at + 2)) + '<a href="' + href + '" class="underline">' + cartText(core) + '</a>' + cartText(end);
+            }
+            return cartText(t) + ' <a href="' + href + '" class="underline">去選贈品 ›</a>';
+        }
+        // 組合的贈品：id 必須還在對照表、仍是這個活動的贈品、名稱相同才算有效
         function validGiftFor(bundleId) {
             var g = readGifts()[bundleId];
             if (!g || g.id == null) return null;
             var gp = productsLookup[String(g.id)];
-            if (!gp || !gp.gift || String(gp.gift) !== String(g.label)) return null;
-            return { id: String(g.id), label: String(gp.gift), name: gp.name };
+            if (!gp) return null;
+            var c = promoForBundle(bundleId);
+            var label = c ? (c.gifts || {})[String(g.id)] : gp.gift;
+            if (!label || String(label) !== String(g.label)) return null;
+            return { id: String(g.id), label: String(label), name: gp.name };
         }
+        // 回傳第一個還沒選好贈品的組合 id（沒有問題回傳空字串）
         function cartGiftProblem() {
-            var bad = false;
+            var bad = '';
             Object.keys(cart).forEach(function (id) {
                 var p = productsLookup[id];
-                if (p && p.b5g1 && cart[id] > 0 && !validGiftFor(id) && hasAnyGiftChoice()) bad = true;
+                if (!bad && p && p.b5g1 && cart[id] > 0 && promoGiftRequired(id) && !validGiftFor(id)) bad = String(id);
             });
             return bad;
         }
@@ -929,10 +980,11 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 var plusStyle = '';
                 if (p.b5g1) {
                     var gift = validGiftFor(id);
+                    var giftHref = promoGiftHref(id);
                     giftHtml = gift
-                        ? `<p class="text-sm font-semibold mt-0.5" style="color:#b45309">＋贈品：${cartText(gift.label)} <a href="minimix.html#gift-picker" class="underline text-xs font-medium text-stone-500 ml-1 whitespace-nowrap">更換</a></p>`
-                        : (hasAnyGiftChoice() ? `<p class="text-sm font-semibold mt-0.5" style="color:#b91c1c">尚未選擇贈品 <a href="minimix.html#gift-picker" class="underline text-xs font-medium ml-1 whitespace-nowrap">去選贈品 ›</a></p>` : '');
-                    plusStyle = ' style="opacity:0.35"';
+                        ? `<p class="text-sm font-semibold mt-0.5" style="color:#b45309">＋贈品：${cartText(gift.label)} <a href="${giftHref}" class="underline text-xs font-medium text-stone-500 ml-1 whitespace-nowrap">更換</a></p>`
+                        : (promoGiftRequired(id) ? `<p class="text-sm font-semibold mt-0.5" style="color:#b91c1c">尚未選擇贈品 <a href="${giftHref}" class="underline text-xs font-medium ml-1 whitespace-nowrap">去選贈品 ›</a></p>` : '');
+                    if (promoLimitOne(id)) plusStyle = ' style="opacity:0.35"';
                 }
 
                 container.innerHTML += `
@@ -973,7 +1025,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var giftProblemEl = document.getElementById('gift-problem');
             if (giftProblemEl) {
                 if (giftBad) {
-                    giftProblemEl.innerHTML = '迷你一口酥綜合組還沒選贈品，或原本的贈品已更新。請先<a href="minimix.html#gift-picker" class="underline">回綜合組頁面選一樣贈品</a>。';
+                    giftProblemEl.innerHTML = promoProblemHtml(giftBad);
                     giftProblemEl.classList.remove('hidden');
                 } else {
                     giftProblemEl.innerHTML = '';
@@ -1126,7 +1178,7 @@ document.getElementById('subtotal-price').innerText = productSubtotal;
 
         function changeQty(id, change) {
             var lp = productsLookup[id];
-            if (lp && lp.b5g1 && change > 0) { alert('綜合組每筆限一組唷'); return; }
+            if (lp && lp.b5g1 && promoLimitOne(id) && change > 0) { alert(promoLimitMsg(id)); return; }
             var prevQty = cart[id] || 0;
             cart[id] = prevQty + change;
             if(cart[id]>20){cart[id]=20; alert('單品數量上限為20');}
@@ -1256,8 +1308,9 @@ function submitOrder(event) {
                 return;
             }
 
-            if (cartGiftProblem()) {
-                alert('❌ 迷你一口酥綜合組還沒選贈品，請先回綜合組頁面選一樣贈品');
+            var giftProblemId = cartGiftProblem();
+            if (giftProblemId) {
+                alert('❌ ' + promoCartMsg(giftProblemId));
                 return;
             }
             const phoneInput = document.getElementById('phone');
