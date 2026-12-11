@@ -377,7 +377,9 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 return {
                     title: '📍 高雄面交自取（免運）',
                     lines: ['地點：金弘笙汽車百貨門口（高雄市三民區九如一路501號）'].concat(parts.slice(1)),
-                    note: '請完成銀行轉帳後才算預約成功；請務必加入官方 LINE（@534euhut），方便連絡面交事宜。'
+                    note: /面交付現金/.test(clean(paymentMethod))
+                        ? '請於預約的日期與時段備妥現金到約定地點當面付款（不需匯款）；請務必加入官方 LINE（@534euhut），方便連絡面交事宜。'
+                        : '請完成銀行轉帳後才算預約成功；請務必加入官方 LINE（@534euhut），方便連絡面交事宜。'
                 };
             }
             if (/^冷凍宅配/.test(raw)) {
@@ -416,7 +418,10 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
 
         function renderOrder(box, o, phone) {
             const paymentMethod = clean(o.payment_method).replace(/貨到付款/g, '取貨付款') || '未指定';
-            const payStatus = (clean(o.pay_status) || (/取貨付款/.test(paymentMethod) ? '取貨付款' : '待核款')).replace(/貨到付款/g, '取貨付款');
+            const isPickupCash = /面交付現金/.test(paymentMethod);
+            let payStatus = (clean(o.pay_status) || (/取貨付款/.test(paymentMethod) ? '取貨付款' : '待核款')).replace(/貨到付款/g, '取貨付款');
+            // 面交付現金不需對帳匯款：試算表若仍是預設「待核款」，前台顯示「待面交收款」
+            if (isPickupCash && (!clean(o.pay_status) || clean(o.pay_status) === '待核款')) payStatus = '待面交收款';
             const orderStatus = clean(o.order_status) || '訂單處理中';
             const orderId = clean(o.order_id);
             const lastFive = clean(o.account_last_five).replace(/貨到付款/g, '取貨付款');

@@ -165,7 +165,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                             <input type="radio" name="shipping_brand" value="pickup" class="w-4 h-4 text-amber-700" onchange="onShippingBrandChange()">
                             <span class="text-sm font-semibold text-stone-700 inline-flex items-center">📍 高雄面交自取（免運）</span>
                         </span>
-                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="pickup-fee-hint">免運費、無最低消費，<span class="font-semibold" style="color:#92400e">限銀行轉帳</span></span>
+                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="pickup-fee-hint">免運費、無最低消費，<span class="font-semibold" style="color:#92400e">可選銀行轉帳或面交付現金</span></span>
                     </label>
                 </div>
                 <p id="seven-limit-tip" class="hidden text-xs text-red-600 font-medium leading-relaxed">7-11 冷凍店取的商品金額上限為 NT$2,000。請改選全家，或減少購物車金額後再下單。</p>
@@ -203,7 +203,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                         <div style="background:#fef3c7;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.75">
                             <p style="margin:0 0 4px;font-weight:700">溫馨提醒</p>
                             <ul style="margin:0;padding-left:1.2em;list-style:disc">
-                                <li>請完成銀行轉帳後才算預約成功。</li>
+                                <li>選擇銀行轉帳者，請完成轉帳後才算預約成功；選擇面交付現金者，請於面交時以現金付款。</li>
                                 <li>請務必加入官方 LINE，方便連絡面交事宜。</li>
                             </ul>
                         </div>
@@ -258,11 +258,15 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             <div class="bg-stone-50 p-4 rounded-xl border border-stone-200">
                 <label class="block text-sm font-semibold text-stone-700 border-b border-stone-200 pb-1">付款方式 <span class="text-red-500">*</span></label>
                 <p id="cod-limit-hint" class="text-xs text-amber-700" style="margin:0.5rem 0 0.5rem;">訂單滿 NT$ 2,000 僅提供銀行轉帳匯款唷！</p>
-                <p id="pickup-pay-note" class="text-xs text-amber-700" style="display:none;margin:0.5rem 0 0.5rem;">高雄面交自取僅提供銀行轉帳，請於轉帳完成後送出訂單。</p>
+                <p id="pickup-pay-note" class="text-xs text-amber-700" style="display:none;margin:0.5rem 0 0.5rem;">高雄面交自取可選「銀行轉帳」或「面交付現金」。</p>
                 <div class="flex gap-6 text-sm" style="margin:0 0 0.4rem;">
                     <label class="flex items-center gap-2 cursor-pointer select-none">
                         <input type="radio" name="payment_method" value="轉帳匯款" checked onchange="togglePaymentInfo(this.value); saveCustomerProfile();" class="w-4 h-4 text-amber-700">
                         <span>銀行轉帳匯款</span>
+                    </label>
+                    <label id="pickup-cash-option" class="flex items-center gap-2 cursor-pointer select-none" style="display:none">
+                        <input type="radio" name="payment_method" value="面交付現金" onchange="togglePaymentInfo(this.value); saveCustomerProfile();" class="w-4 h-4 text-amber-700">
+                        <span>面交付現金</span>
                     </label>
                     <label id="cod-option" class="flex items-center gap-2 cursor-pointer select-none">
                         <input type="radio" name="payment_method" value="貨到付款" onchange="togglePaymentInfo(this.value); saveCustomerProfile();" class="w-4 h-4 text-amber-700">
@@ -278,6 +282,12 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                         <p style="margin:4px 0 0;font-size:12px;color:#9a3412">轉帳完成後，請按信內「我已匯款，通知店家」按鈕，並填寫匯款帳號末五碼。</p>
                     </div>
                     <input type="hidden" id="account_last_five" value="">
+                </div>
+                <div id="pickup-cash-info" class="bg-white rounded-lg border border-stone-100 text-xs text-stone-600" style="display:none;padding:0.6rem 0.75rem;">
+                    <div style="background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.7">
+                        <p style="margin:0;font-weight:700">💵 面交付現金說明</p>
+                        <p style="margin:4px 0 0">不需匯款。請於預約的面交日期與時段，備妥現金到面交地點當面付款。</p>
+                    </div>
                 </div>
             </div>
 
@@ -696,9 +706,10 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             el.textContent = '📦 ' + storePickupNoteText(selectedPaymentMethod() === '貨到付款');
             el.style.display = '';
         }
-        function shippingNoticeBlock(isCod) {
+        function shippingNoticeBlock(isCod, isPickupCash) {
             var box = '<div style="margin:0;padding:8px 10px;background-color:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;line-height:1.55;color:#78350f;">';
             if (isHomeDelivery()) return box + '<b>🚚 冷凍宅配（黑貓）</b><br>預計完成匯款後 3～5 個工作天內出貨（整顆巴斯克約 5～7 個工作天），黑貓本島約隔日送達。僅配送台灣本島。<br>遇連假期間配送時間無法保證，可能需約 2～3 天送達；如需指定到貨日，請在備註填寫。</div>';
+            if (isPickup() && isPickupCash) return box + '<b>💵 面交付現金</b><br>不需匯款。請於預約的面交日期與時段（' + (pickupField('pickup-date') + ' ' + pickupField('pickup-time')).trim() + '），備妥現金 NT$ ' + (productSubtotal + shippingFee) + ' 到面交地點當面付款。請務必加入官方 LINE（@534euhut），方便連絡面交事宜。</div>';
             if (isStoreBrand()) return box + '<b>📦 取貨提醒</b><br>' + storePickupNoteText(isCod) + '</div>';
             return '';
         }
@@ -786,13 +797,16 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 payNote.style.display = (on || home) ? '' : 'none';
                 payNote.textContent = home
                     ? '冷凍宅配僅提供銀行轉帳，匯款帳號會寄到您的 Email 訂單確認信。'
-                    : '高雄面交自取僅提供銀行轉帳，請於轉帳完成後送出訂單。';
+                    : '高雄面交自取可選「銀行轉帳」或「面交付現金」。';
             }
-            if (on || home) {
-                var transfer = document.querySelector('input[name="payment_method"][value="轉帳匯款"]');
-                if (transfer) transfer.checked = true;
-                togglePaymentInfo('轉帳匯款');
-            }
+            var cashOpt = document.getElementById('pickup-cash-option');
+            if (cashOpt) cashOpt.style.display = on ? 'flex' : 'none';
+            var cashRadio = document.querySelector('input[name="payment_method"][value="面交付現金"]');
+            var codRadio = document.querySelector('input[name="payment_method"][value="貨到付款"]');
+            var transfer = document.querySelector('input[name="payment_method"][value="轉帳匯款"]');
+            // 面交付現金僅限高雄面交；取貨付款（超商）不適用面交；冷凍宅配一律銀行轉帳
+            if (transfer && ((!on && cashRadio && cashRadio.checked) || (on && codRadio && codRadio.checked) || home)) transfer.checked = true;
+            togglePaymentInfo(selectedPaymentMethod());
         }
         function validatePickup() {
             var lineEl = document.getElementById('line-name');
@@ -1163,10 +1177,18 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 bulkTip.innerText='您的訂購數量較大，屬於大宗/企業訂單。為了保障您的權益與確認出貨檔期，請直接透過網站下方聯絡方式聯繫我們由專人為您服務！';
             } else {bulkTip.classList.add('hidden');}
             const cod=document.getElementById('cod-option');
+            const cashOptEl=document.getElementById('pickup-cash-option');
+            const cashRadioEl=document.querySelector('input[name="payment_method"][value="面交付現金"]');
+            const codRadioEl=document.querySelector('input[name="payment_method"][value="貨到付款"]');
+            const transferRadioEl=document.querySelector('input[name="payment_method"][value="轉帳匯款"]');
+            // 取貨付款：超商店取且金額未達上限才提供；面交付現金：只在高雄面交提供（不受取貨付款上限影響）
             if(isPickup() || isHomeDelivery() || productSubtotal>=cfg.codLimit){
                 cod.style.display='none';
-                document.querySelector('input[value="轉帳匯款"]').checked=true;
+                if(codRadioEl && codRadioEl.checked) transferRadioEl.checked=true;
             } else {cod.style.display='flex';}
+            if(cashOptEl) cashOptEl.style.display = isPickup() ? 'flex' : 'none';
+            if(!isPickup() && cashRadioEl && cashRadioEl.checked) transferRadioEl.checked=true;
+            if(isHomeDelivery()) transferRadioEl.checked=true;
             togglePaymentInfo(selectedPaymentMethod());
             const codHint = document.getElementById('cod-limit-hint');
             if (codHint) {
@@ -1205,6 +1227,9 @@ document.getElementById('subtotal-price').innerText = productSubtotal;
             const lastFiveInput = document.getElementById('account_last_five');
             if (!transferInfo || !lastFiveInput) return;
             var isTransfer = (method || selectedPaymentMethod()) === '轉帳匯款';
+            var isCash = (method || selectedPaymentMethod()) === '面交付現金';
+            var cashInfo = document.getElementById('pickup-cash-info');
+            if (cashInfo) cashInfo.style.display = isCash ? '' : 'none';
             transferInfo.style.display = isTransfer ? 'flex' : 'none';
             transferInfo.setAttribute('aria-hidden', isTransfer ? 'false' : 'true');
             lastFiveInput.required = false; // 匯款帳號改由確認信提供，下單時不要求末五碼（匯款後在 paid.html 回報）
@@ -1420,7 +1445,10 @@ function submitOrder(event) {
             if (checkedPayment) {
                 paymentMethodValue = checkedPayment.value;
             }
-            if (isPickup() || isHomeDelivery()) paymentMethodValue = "轉帳匯款"; // 面交自取、冷凍宅配一律銀行轉帳
+            // 冷凍宅配一律銀行轉帳；高雄面交可選銀行轉帳或面交付現金；其他配送不得為面交付現金
+            if (isHomeDelivery()) paymentMethodValue = "轉帳匯款";
+            else if (isPickup()) { if (paymentMethodValue !== "面交付現金") paymentMethodValue = "轉帳匯款"; }
+            else if (paymentMethodValue === "面交付現金") paymentMethodValue = "轉帳匯款";
 
             // 1. 先處理過濾邏輯：移除 (約 XXXg)
             var rawDetails = orderDetailsText; // 這是你原本的原始資料
@@ -1465,16 +1493,16 @@ function submitOrder(event) {
                 customer_address: fullCombinedAddress, 
                 customer_email: document.getElementById('email').value,
                 payment_method: paymentMethodValue === "貨到付款" ? "取貨付款" : paymentMethodValue,
-                account_last_five: lastFiveValue || (paymentMethodValue === "轉帳匯款" ? "尚未回報" : "取貨付款"),
+                account_last_five: lastFiveValue || (paymentMethodValue === "轉帳匯款" ? "尚未回報" : (paymentMethodValue === "面交付現金" ? "免匯款" : "取貨付款")),
                 customer_note: document.getElementById('note').value || "無",
                 order_details: cleanDetails, // 使用過濾後的版本！
                 total_price: productSubtotal + shippingFee,
                 order_id: orderId,
                 admin_email: "hi.poponew@gmail.com",
                 paid_notice_block: paidNoticeBlock,
-                paid_url: paidUrl || "取貨付款免回報",
+                paid_url: paidUrl || (paymentMethodValue === "面交付現金" ? "面交付現金免回報" : "取貨付款免回報"),
                 delivery_method: isPickup() ? "高雄面交自取（免運）" : (isHomeDelivery() ? (HOME_LABEL + "（僅台灣本島）") : (pickupBrand.label + "（台灣本島）")),
-                shipping_notice_block: shippingNoticeBlock(paymentMethodValue === "貨到付款")
+                shipping_notice_block: shippingNoticeBlock(paymentMethodValue === "貨到付款", paymentMethodValue === "面交付現金")
             };
 
             // 3. 最後執行 EmailJS 發信（最多等 15 秒），再同步 Google 試算表
@@ -1519,7 +1547,7 @@ function submitOrder(event) {
                     customer_phone: params.customer_phone,
                     customer_email: params.customer_email,
                     payment_method: params.payment_method === "取貨付款" ? "貨到付款" : params.payment_method,
-                    account_last_five: (!params.account_last_five || params.account_last_five === "取貨付款") ? "貨到付款" : params.account_last_five,
+                    account_last_five: params.account_last_five === "免匯款" ? "-" : ((!params.account_last_five || params.account_last_five === "取貨付款") ? "貨到付款" : params.account_last_five),
                     customer_address: params.customer_address,
                     order_details: params.order_details,
                     total_price: params.total_price,
@@ -1574,7 +1602,12 @@ function submitOrder(event) {
             var bankNote = document.getElementById('success-bank-note');
             if (bankNote) bankNote.style.display = selectedPaymentMethod() === '轉帳匯款' ? '' : 'none';
             var pickupNote = document.getElementById('success-pickup-note');
-            if (pickupNote) pickupNote.style.display = isPickup() ? '' : 'none';
+            if (pickupNote) {
+                pickupNote.style.display = isPickup() ? '' : 'none';
+                pickupNote.textContent = selectedPaymentMethod() === '面交付現金'
+                    ? '面交提醒：請於預約的日期與時段備妥現金 NT$ ' + (productSubtotal + shippingFee) + ' 到面交地點當面付款（不需匯款）；請務必加入官方 LINE，方便連絡面交事宜。'
+                    : '面交提醒：請完成銀行轉帳後才算預約成功；請務必加入官方 LINE，方便連絡面交事宜。';
+            }
             var emailWarn = document.getElementById('success-email-warn');
             if (emailWarn) emailWarn.style.display = orderEmailIssue ? '' : 'none';
             var emailOk = document.getElementById('success-email-ok');
