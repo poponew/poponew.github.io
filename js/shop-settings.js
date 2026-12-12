@@ -61,6 +61,7 @@ window.shopSettings = {
     "homeDeliveryFee": 200,
     "homeDeliveryFree": 1500,
     "homeDeliveryEnabled": false,
+    "sevenDeliveryEnabled": false,
     "b5g1PopularFreeShip": false,
     "minOrder": 299,
     "codLimit": 2000,
@@ -125,11 +126,17 @@ window.shopSettings = {
         rows = [{ min: 0, fee: fee }, { min: 499, fee: 50 }, { min: free, fee: 0 }];
         return shopNormalizeTiers(rows);
     }
+    function shopSevenEnabled() {
+        var v = (window.shopSettings || {}).sevenDeliveryEnabled;
+        return !(v === false || v === "false" || v === 0 || v === "0");
+    }
+    window.shopSevenEnabled = shopSevenEnabled;
     function shopBrandList() {
         var s = window.shopSettings || {};
         var raw = s.shippingBrands;
         var list = [];
         SHOP_BRAND_ORDER.forEach(function (id) {
+            if (id === "seveneleven" && !shopSevenEnabled()) return;
             var meta = shopBrandMeta(id);
             var row = raw && (raw[id] || raw[meta.name]);
             var tiers = shopNormalizeTiers(row && (row.tiers || row.shippingTiers));
