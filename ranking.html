@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-MMGS0E58FW"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', 'G-MMGS0E58FW');
+    </script>
+    <title>熱銷排行榜 - Poponew手作甜點</title>
+    <meta name="description" content="Poponew手作甜點熱銷排行榜：依 Uber Eats 外送平台實際銷售紀錄整理的官網商品銷售排名。">
+    <link rel="canonical" href="https://poponew.github.io/ranking.html">
+    <meta property="og:site_name" content="Poponew手作甜點">
+    <meta property="og:locale" content="zh_TW">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="熱銷排行榜 - Poponew手作甜點">
+    <meta property="og:description" content="Poponew手作甜點熱銷排行榜：依 Uber Eats 外送平台實際銷售紀錄整理的官網商品銷售排名。">
+    <meta property="og:image" content="https://poponew.github.io/og-image.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <link rel="stylesheet" href="css/tailwind.css">
+    <script src="js/shop-settings.js"></script>
+    <style>
+        @font-face {
+            font-family: "poponew";
+            src: url("fonts/poponew.woff2") format("woff2");
+            font-weight: bold;
+            font-style: normal;
+            font-display: swap;
+        }
+        .brand-mark { font-family: "poponew", sans-serif; }
+        .rk-source { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.75rem; padding: 0.3rem 0.8rem; border-radius: 9999px; background: #f3f3f3; color: #000; font-size: 0.85rem; font-weight: 600; }
+        .rk-source-logo { display: inline-block; height: 15px; width: auto; vertical-align: -3px; margin: 0 0.1rem; }
+        .rk-period { margin-top: 0.4rem; color: #545454; font-size: 0.85rem; }
+        .rk-table { width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #e8e8e8; border-radius: 1rem; overflow: hidden; background: #fff; }
+        .rk-table thead th { background: #fff; color: #000; font-size: 0.8rem; font-weight: 500; text-align: left; padding: 0.65rem 0.6rem; border-bottom: 1px solid #e8e8e8; white-space: nowrap; }
+        .rk-table thead th.rk-qty, .rk-table thead th.rk-amt { text-align: right; }
+        .rk-table td { padding: 0.6rem; border-bottom: 1px solid #e8e8e8; color: #000; vertical-align: middle; }
+        .rk-table tbody tr:last-child td { border-bottom: 0; }
+        .rk-table tbody tr:hover { background: #f6f6f6; }
+        .rk-rank { width: 3rem; text-align: center; }
+        .rk-num { display: inline-flex; align-items: center; justify-content: center; min-width: 1.9rem; height: 1.9rem; padding: 0 0.3rem; border-radius: 9999px; background: #f3f3f3; color: #3d3d3d; font-weight: 700; font-size: 0.9rem; }
+        .rk-num.rk-top { background: #06c167; color: #fff; }
+        .rk-link { display: flex; align-items: center; gap: 0.7rem; color: #000; text-decoration: none; }
+        .rk-link:hover .rk-name { color: #545454; }
+        .rk-thumb { width: 64px; height: 46px; object-fit: cover; border-radius: 0.5rem; flex-shrink: 0; background: #f3f3f3; }
+        .rk-name { font-size: 0.92rem; font-weight: 600; line-height: 1.4; }
+        .rk-hot { display: inline-block; margin-left: 0.35rem; padding: 0 0.4rem; border-radius: 0.35rem; background: #e6f7ee; color: #05944f; font-size: 0.7rem; font-weight: 700; vertical-align: 1px; white-space: nowrap; }
+        .rk-hot::before { content: "\2605"; margin-right: 0.15rem; font-size: 0.62rem; vertical-align: 1px; }
+        .rk-qty, .rk-amt { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; color: #000; font-feature-settings: "tnum" 1; }
+        .rk-qty .rk-val { font-weight: 600; color: #000; }
+        .rk-amt .rk-val { color: #000; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size: 0.88rem; }
+        .rk-mlabel { display: none; }
+        .rk-more { display: block; margin: 1rem auto 0; padding: 0.6rem 1.5rem; border-radius: 9999px; border: 1px solid #000; background: #000; color: #fff; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+        .rk-more:hover { background: #2b2b2b; border-color: #2b2b2b; }
+        .rk-note { margin-top: 1.25rem; color: #6b6b6b; font-size: 0.78rem; line-height: 1.6; text-align: center; }
+        @media (max-width: 560px) {
+            .rk-table, .rk-table tbody { display: block; border: 0; }
+            .rk-table thead { display: none; }
+            .rk-row { display: grid; grid-template-columns: 2.2rem 1fr auto; grid-template-areas: "rank item item" "rank qty amt"; column-gap: 0.6rem; row-gap: 0.25rem; padding: 0.65rem 0.7rem; margin-bottom: 0.6rem; border: 1px solid #e8e8e8; border-radius: 0.9rem; background: #fff; }
+            .rk-row[hidden] { display: none; }
+            .rk-table td { display: block; padding: 0; border: 0; }
+            .rk-rank { grid-area: rank; width: auto; align-self: center; }
+            .rk-item { grid-area: item; }
+            .rk-qty { grid-area: qty; text-align: left; }
+            .rk-amt { grid-area: amt; text-align: right; }
+            .rk-thumb { width: 58px; height: 42px; }
+            .rk-name { font-size: 0.9rem; }
+            .rk-mlabel { display: inline; margin-right: 0.3rem; color: #6b6b6b; font-size: 0.75rem; font-weight: 500; }
+            .rk-qty .rk-val, .rk-amt .rk-val { font-size: 0.88rem; }
+        }
+    </style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1111093081976670');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans min-h-screen pb-12">
+    <div class="max-w-2xl mx-auto bg-white shadow-md md:rounded-2xl my-0 md:my-8">
+        <div class="sticky top-0 bg-white/90 backdrop-blur-md z-40 border-b md:rounded-t-2xl">
+            <div class="p-4 pb-2 flex justify-between items-center">
+                <a href="index.html" class="brand-mark text-amber-800 text-xl font-bold leading-tight">Poponew手作甜點</a>
+                <a href="cart.html" class="bg-amber-700 hover:bg-amber-800 text-white font-medium py-1.5 px-3.5 rounded-xl transition flex items-center gap-1.5 shadow-sm text-sm">🛒 購物車 (<span id="cart-count">0</span>)</a>
+            </div>
+            <div class="flex justify-end px-4 pb-3">
+                <div class="flex items-center bg-white/95 backdrop-blur-md rounded-xl p-1 border border-stone-200 shadow-md">
+                    <button type="button" onclick="changeFontSize(-1)" title="縮小字型" class="w-8 h-7 flex items-center justify-center text-xs font-bold text-stone-600 hover:bg-stone-100 hover:text-amber-800 rounded-lg transition active:scale-95">A-</button>
+                    <button type="button" onclick="resetFontSize()" title="重設字型" class="px-2 h-7 flex items-center justify-center text-xs font-medium text-stone-400 hover:text-amber-800 transition">預設</button>
+                    <button type="button" onclick="changeFontSize(1)" title="放大字型" class="w-8 h-7 flex items-center justify-center text-sm font-bold text-stone-700 hover:bg-stone-100 hover:text-amber-800 rounded-lg transition active:scale-95">A+</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-4 md:p-6">
+            <header class="text-center mb-5 font-zoom">
+                <h1 class="brand-mark text-2xl font-bold text-amber-800">熱銷排行榜</h1>
+                <p class="rk-source">資料來源：<img class="rk-source-logo" src="images/uber-eats-logo.svg" alt="Uber Eats" width="48" height="14"> 外送平台實際銷售紀錄</p>
+                <p class="rk-period">統計期間：2026/11/1～2026/11/30</p>
+                <p class="text-stone-500 text-sm mt-3 leading-relaxed">依售出份數排序，僅列出本官網有販售的商品。點擊商品即可前往選購。</p>
+            </header>
+
+            <div class="font-zoom">
+                <table class="rk-table">
+                    <thead>
+                        <tr>
+                            <th class="rk-rank">名次</th>
+                            <th class="rk-item">商品</th>
+                            <th class="rk-qty">售出份數</th>
+                            <th class="rk-amt">銷售額</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num rk-top">1</span></td>
+                        <td class="rk-item"><a href="sscone.html" class="rk-link"><img class="rk-thumb" src="images/sscone.webp" alt="迷你小司康(11入11種口味)" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">迷你小司康(11入11種口味)<span class="rk-hot">熱門</span></span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">22</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$3,520</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num rk-top">2</span></td>
+                        <td class="rk-item"><a href="msbg.html" class="rk-link"><img class="rk-thumb" src="images/thumb/7.webp" alt="Oreo巧克力乳酪軟餅乾" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">Oreo巧克力乳酪軟餅乾<span class="rk-hot">熱門</span></span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">20</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$3,700</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num rk-top">3</span></td>
+                        <td class="rk-item"><a href="xxmnb.html" class="rk-link"><img class="rk-thumb" src="images/xxmnb.webp" alt="小星星迷你一口小鬆餅(5 種口味 12 顆)" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">小星星迷你一口小鬆餅(5 種口味 12 顆)<span class="rk-hot">熱門</span></span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">17</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$2,550</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num rk-top">4</span></td>
+                        <td class="rk-item"><a href="sbltn.html" class="rk-link"><img class="rk-thumb" src="images/sbltn.webp" alt="一口酥迷你布列塔尼(3種口味9小顆1份)" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">一口酥迷你布列塔尼(3種口味9小顆1份)<span class="rk-hot">熱門</span></span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">16</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$2,400</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num rk-top">5</span></td>
+                        <td class="rk-item"><a href="blnball.html" class="rk-link"><img class="rk-thumb" src="images/blnball.webp" alt="布朗尼球球(6入)" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">布朗尼球球(6入)<span class="rk-hot">熱門</span></span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">10</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$1,250</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">6</span></td>
+                        <td class="rk-item"><a href="oreobsk.html" class="rk-link"><img class="rk-thumb" src="images/oreobsk.webp" alt="Oreo 巧克力巴斯克" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">Oreo 巧克力巴斯克</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">9</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$1,640</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">7</span></td>
+                        <td class="rk-item"><a href="msbg.html" class="rk-link"><img class="rk-thumb" src="images/thumb/4.webp" alt="Oreo 碎片棉花糖巧克力軟餅乾" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">Oreo 碎片棉花糖巧克力軟餅乾</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">8</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$1,400</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">8</span></td>
+                        <td class="rk-item"><a href="mscone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/74.webp" alt="草莓蔓越莓乾奶酪司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">草莓蔓越莓乾奶酪司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">7</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$1,205</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">9</span></td>
+                        <td class="rk-item"><a href="mscone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/72.webp" alt="Oreo巧克力奶酪司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">Oreo巧克力奶酪司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">7</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$1,200</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">10</span></td>
+                        <td class="rk-item"><a href="oreocup.html" class="rk-link"><img class="rk-thumb" src="images/oreocup.webp" alt="OREO生乳酪獨享杯" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">OREO生乳酪獨享杯</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">7</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$1,050</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">11</span></td>
+                        <td class="rk-item"><a href="msbg.html" class="rk-link"><img class="rk-thumb" src="images/thumb/2.webp" alt="草莓棉花糖核桃巧克力軟餅乾" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">草莓棉花糖核桃巧克力軟餅乾</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">6</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$990</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">12</span></td>
+                        <td class="rk-item"><a href="mscone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/71.webp" alt="70% 巧克力奶酪司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">70% 巧克力奶酪司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">6</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$950</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">13</span></td>
+                        <td class="rk-item"><a href="borch.html" class="rk-link"><img class="rk-thumb" src="images/borch.webp" alt="布朗尼生巧克力" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">布朗尼生巧克力</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">5</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$1,040</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">14</span></td>
+                        <td class="rk-item"><a href="oreoball.html" class="rk-link"><img class="rk-thumb" src="images/oreoball.webp" alt="雙色 Oreo 乳酪球(6入)" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">雙色 Oreo 乳酪球(6入)</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">4</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$715</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">15</span></td>
+                        <td class="rk-item"><a href="mcyobsk.html" class="rk-link"><img class="rk-thumb" src="images/mcyobsk.webp" alt="抹茶柚子巴斯克" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">抹茶柚子巴斯克</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">4</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$705</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">16</span></td>
+                        <td class="rk-item"><a href="mscone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/76.webp" alt="金黃雙乳酪奶酪司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">金黃雙乳酪奶酪司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">4</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$690</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">17</span></td>
+                        <td class="rk-item"><a href="nntbsk.html" class="rk-link"><img class="rk-thumb" src="images/nntbsk.webp" alt="太妃牛奶糖巴斯克" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">太妃牛奶糖巴斯克</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">4</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$640</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">18</span></td>
+                        <td class="rk-item"><a href="msbg.html" class="rk-link"><img class="rk-thumb" src="images/thumb/1.webp" alt="經典核桃巧克力美式軟餅乾" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">經典核桃巧克力美式軟餅乾</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">4</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$540</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">19</span></td>
+                        <td class="rk-item"><a href="bltn.html" class="rk-link"><img class="rk-thumb" src="images/thumb/52.webp" alt="巧克力豆布列塔尼酥餅" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">巧克力豆布列塔尼酥餅</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">4</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$440</span></td>
+                    </tr>
+                    <tr class="rk-row">
+                        <td class="rk-rank"><span class="rk-num">20</span></td>
+                        <td class="rk-item"><a href="bbegg.html" class="rk-link"><img class="rk-thumb" src="images/thumb/56.webp" alt="奶油乳酪恐龍寶貝蛋餅乾" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">奶油乳酪恐龍寶貝蛋餅乾</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">4</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$380</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">21</span></td>
+                        <td class="rk-item"><a href="lmoreo.html" class="rk-link"><img class="rk-thumb" src="images/lmoreo.webp" alt="藍莓Oreo漸層生乳酪蛋糕" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">藍莓Oreo漸層生乳酪蛋糕</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">3</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$740</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">22</span></td>
+                        <td class="rk-item"><a href="msbg.html" class="rk-link"><img class="rk-thumb" src="images/thumb/3.webp" alt="杏仁片棉花糖苦甜巧克力軟餅乾" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">杏仁片棉花糖苦甜巧克力軟餅乾</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">3</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$525</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">23</span></td>
+                        <td class="rk-item"><a href="cklbsk.html" class="rk-link"><img class="rk-thumb" src="images/cklbsk.webp" alt="雙重巧克力巴斯克" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">雙重巧克力巴斯克</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">3</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$520</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">24</span></td>
+                        <td class="rk-item"><a href="msbg.html" class="rk-link"><img class="rk-thumb" src="images/thumb/5.webp" alt="醇黑榛果巧克力軟餅乾" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">醇黑榛果巧克力軟餅乾</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">3</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$450</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">25</span></td>
+                        <td class="rk-item"><a href="classbsk.html" class="rk-link"><img class="rk-thumb" src="images/classbsk.webp" alt="經典原味巴斯克" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">經典原味巴斯克</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">3</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$440</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">26</span></td>
+                        <td class="rk-item"><a href="btck.html" class="rk-link"><img class="rk-thumb" src="images/btck.webp" alt="香濃奶油餅乾球(8入)(日本超夯伴手禮)" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">香濃奶油餅乾球(8入)(日本超夯伴手禮)</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">3</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$435</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">27</span></td>
+                        <td class="rk-item"><a href="mscone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/70.webp" alt="經典原味奶酪司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">經典原味奶酪司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">3</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$385</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">28</span></td>
+                        <td class="rk-item"><a href="blssb.html" class="rk-link"><img class="rk-thumb" src="images/blssb.webp" alt="巧克力豆列日鬆餅" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">巧克力豆列日鬆餅</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">3</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$255</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">29</span></td>
+                        <td class="rk-item"><a href="fnc.html" class="rk-link"><img class="rk-thumb" src="images/fnc.webp" alt="經典原味費南雪" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">經典原味費南雪</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">3</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$225</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">30</span></td>
+                        <td class="rk-item"><a href="rgapple.html" class="rk-link"><img class="rk-thumb" src="images/rgapple.webp" alt="肉桂焦糖蘋果核桃起司蛋糕" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">肉桂焦糖蘋果核桃起司蛋糕</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">2</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$470</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">31</span></td>
+                        <td class="rk-item"><a href="mcbsk.html" class="rk-link"><img class="rk-thumb" src="images/mcbsk.webp" alt="日式抹茶巴斯克" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">日式抹茶巴斯克</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">2</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$370</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">32</span></td>
+                        <td class="rk-item"><a href="mscone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/75.webp" alt="抹茶白巧蔓越莓奶酪司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">抹茶白巧蔓越莓奶酪司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">2</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$365</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">33</span></td>
+                        <td class="rk-item"><a href="mscone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/77.webp" alt="酷黑藍莓果醬奶酪司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">酷黑藍莓果醬奶酪司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">2</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$345</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">34</span></td>
+                        <td class="rk-item"><a href="hjbjbsk.html" class="rk-link"><img class="rk-thumb" src="images/hjbjbsk.webp" alt="皇家伯爵巴斯克" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">皇家伯爵巴斯克</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">2</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$340</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">35</span></td>
+                        <td class="rk-item"><a href="scone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/14.webp" alt="經典原味司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">經典原味司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">2</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$140</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">36</span></td>
+                        <td class="rk-item"><a href="obbt.html" class="rk-link"><img class="rk-thumb" src="images/obbt.webp" alt="OREO巧克力生乳酪棒棒糖蛋糕" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">OREO巧克力生乳酪棒棒糖蛋糕</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$245</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">37</span></td>
+                        <td class="rk-item"><a href="hijt.html" class="rk-link"><img class="rk-thumb" src="images/hijt.webp" alt="海鹽焦糖生乳酪巧克力蛋糕" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">海鹽焦糖生乳酪巧克力蛋糕</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$210</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">38</span></td>
+                        <td class="rk-item"><a href="mscone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/93.webp" alt="焙茶珍珠糖奶酪司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">焙茶珍珠糖奶酪司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$175</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">39</span></td>
+                        <td class="rk-item"><a href="seggbsk.html" class="rk-link"><img class="rk-thumb" src="images/seggbsk.webp" alt="鹹蛋黃巴斯克" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">鹹蛋黃巴斯克</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$170</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">40</span></td>
+                        <td class="rk-item"><a href="mscone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/73.webp" alt="伯爵茶柑橘奶酪司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">伯爵茶柑橘奶酪司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$160</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">41</span></td>
+                        <td class="rk-item"><a href="scone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/19.webp" alt="香濃乳酪丁司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">香濃乳酪丁司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$105</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">42</span></td>
+                        <td class="rk-item"><a href="scone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/18.webp" alt="抹茶司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">抹茶司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$105</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">43</span></td>
+                        <td class="rk-item"><a href="scone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/16.webp" alt="伯爵柑橘司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">伯爵柑橘司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$100</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">44</span></td>
+                        <td class="rk-item"><a href="bbegg.html" class="rk-link"><img class="rk-thumb" src="images/thumb/54.webp" alt="布朗尼口味恐龍寶貝蛋餅乾" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">布朗尼口味恐龍寶貝蛋餅乾</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$95</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">45</span></td>
+                        <td class="rk-item"><a href="scone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/23.webp" alt="鹹蛋黃司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">鹹蛋黃司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$95</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">46</span></td>
+                        <td class="rk-item"><a href="scone.html" class="rk-link"><img class="rk-thumb" src="images/thumb/22.webp" alt="蔓越莓司康" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">蔓越莓司康</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$90</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">47</span></td>
+                        <td class="rk-item"><a href="blssb.html" class="rk-link"><img class="rk-thumb" src="images/blssb.webp" alt="蘭姆酒葡萄乾列日鬆餅" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">蘭姆酒葡萄乾列日鬆餅</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$85</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">48</span></td>
+                        <td class="rk-item"><a href="blssb.html" class="rk-link"><img class="rk-thumb" src="images/blssb.webp" alt="蔓越莓列日鬆餅" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">蔓越莓列日鬆餅</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$85</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">49</span></td>
+                        <td class="rk-item"><a href="blssb.html" class="rk-link"><img class="rk-thumb" src="images/blssb.webp" alt="鐵觀音柑橘列日鬆餅" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">鐵觀音柑橘列日鬆餅</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$85</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">50</span></td>
+                        <td class="rk-item"><a href="lmck.html" class="rk-link"><img class="rk-thumb" src="images/lmck.webp" alt="檸檬夾心餅乾(1入)" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">檸檬夾心餅乾(1入)</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$75</span></td>
+                    </tr>
+                    <tr class="rk-row rk-extra" hidden>
+                        <td class="rk-rank"><span class="rk-num">51</span></td>
+                        <td class="rk-item"><a href="coal.html" class="rk-link"><img class="rk-thumb" src="images/coal.webp" alt="小煤炭布朗尼餅乾(1入)" width="64" height="46" loading="lazy" decoding="async"><span class="rk-name">小煤炭布朗尼餅乾(1入)</span></a></td>
+                        <td class="rk-qty"><span class="rk-mlabel">售出份數</span><span class="rk-val">1</span></td>
+                        <td class="rk-amt"><span class="rk-mlabel">銷售額</span><span class="rk-val">NT$65</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+                <button type="button" id="rk-more" class="rk-more" aria-expanded="false">查看完整排行（共 51 名）↓</button>
+                <p class="rk-note">※ 排名依 Uber Eats 外送平台的銷售紀錄計算，銷售額為該平台的銷售金額；官網售價請以各商品頁為準。</p>
+                <p class="text-center mt-5"><a href="index.html" class="bg-amber-700 hover:bg-amber-800 text-white font-medium py-2 px-4 rounded-xl transition shadow-sm text-sm" style="display:inline-block">← 回首頁逛逛商品</a></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="font-zoom max-w-2xl mx-auto bg-white shadow-md md:rounded-2xl mt-3 md:-mt-3 p-5 md:p-6 border border-stone-100">
+        <p class="shop-contact-line text-stone-500 text-[11px] md:text-xs leading-relaxed"><button type="button" class="line-open-btn" data-line-open><svg class="line-logo" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="6" fill="#06C755"/><path fill="#fff" d="M12.03 5.55c-3.68 0-6.66 2.38-6.66 5.32 0 2.62 2.32 4.82 5.46 5.23.21.04.47.13.54.3.06.15.04.38.02.53l-.09.53c-.03.18-.13.65.58.35 1.16-.49 3.14-1.84 4.3-3.15C17.4 13.02 18 11.66 18 10.87c0-2.94-2.98-5.32-5.97-5.32z"/></svg><span>官方LINE</span></button><span class="text-stone-300"> ｜ </span><span class="delivery-pair"><a class="uber-eats-link" href="https://www.ubereats.com/store/poponew-%E6%B3%A1%E6%B3%A1%E7%89%9B%E6%89%8B%E4%BD%9C%E7%94%9C%E9%BB%9E/o-7ZvxOAXQOOYQ-uYDVdrg?diningMode=DELIVERY" target="_blank" rel="noopener noreferrer" aria-label="Uber Eats"><span class="delivery-area-note"><span class="scooter" aria-hidden="true">🛵</span> 高雄可外送唷</span><svg class="uber-eats-logo" xmlns="http://www.w3.org/2000/svg" width="76" height="22" viewBox="0 0 76 22" aria-hidden="true"><text x="0" y="16" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#000">Uber</text><text x="42" y="16" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#06C167">Eats</text></svg></a><span class="text-stone-300"> ｜&nbsp; </span><a class="foodpanda-link" href="" aria-label="foodpanda"><img class="foodpanda-logo" src="images/foodpanda-logo.png" alt="" width="114" height="22"></a></span></p>
+        <p class="mt-2 text-xs leading-relaxed"><a href="keep.html#terms" class="font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-2">訂購與退換貨條款</a><span class="text-stone-300"> ｜ </span><a href="faq.html" class="font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-2">常見問題</a><span class="text-stone-300"> ｜ </span><a href="ask.html" class="font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-2">聯絡我們</a></p>
+        <p class="mt-2 text-stone-500 text-xs leading-relaxed">食品業者登錄字號：E-200166764-00000-3</p>
+    </div>
+    <p class="font-zoom text-center text-stone-400 text-[10px] md:text-[11px] py-6">Copyright &copy; 2026 Poponew. All rights reserved.</p>
+
+    <script>
+        let currentFontSize = parseInt(localStorage.getItem("poponew_font_size")) || 16;
+        applyFontSize(currentFontSize);
+        function changeFontSize(delta) {
+            currentFontSize = Math.min(Math.max(currentFontSize + delta * 2, 14), 22);
+            applyFontSize(currentFontSize);
+        }
+        function resetFontSize() {
+            currentFontSize = 16;
+            applyFontSize(currentFontSize);
+        }
+        function applyFontSize(size) {
+            document.documentElement.style.fontSize = "16px";
+            localStorage.setItem("poponew_font_size", size);
+            var scale = (parseInt(size, 10) || 16) / 16;
+            document.querySelectorAll(".font-zoom").forEach(function(el) { el.style.zoom = scale === 1 ? "" : String(scale); });
+        }
+    </script>
+    <script>
+        (function() {
+            var btn = document.getElementById("rk-more");
+            var extra = document.querySelectorAll("tr.rk-extra");
+            if (!btn) return;
+            if (!extra.length) { btn.hidden = true; return; }
+            btn.addEventListener("click", function() {
+                var open = btn.getAttribute("aria-expanded") === "true";
+                extra.forEach(function(tr) { tr.hidden = open; });
+                btn.setAttribute("aria-expanded", open ? "false" : "true");
+                btn.textContent = open ? "查看完整排行（共 51 名）↓" : "只顯示前 20 名 ↑";
+            });
+        })();
+    </script>
+    <script src="js/line-modal.js"></script>
+    <script src="js/cart-sync.js"></script>
+</body>
+</html>
