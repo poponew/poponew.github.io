@@ -15,7 +15,7 @@
   ],
   "theme_color": "#D59359",
   "background_color": "#FFFBEF",
-  "display": "standalone",
+  "display": "browser",
   "start_url": "./",
   "lang": "zh-TW"
 }
