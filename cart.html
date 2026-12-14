@@ -1102,7 +1102,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 if (quote.fee <= 0) {
                     tipEl.innerHTML = '已享免運費唷！';
                 } else if (quote.next && quote.next.fee <= 0) {
-                    tipEl.innerHTML = '冷凍宅配 ' + moneyPlain(homeFeeBase()) + '，滿 ' + moneyPlain(homeFreeAt()) + ' 免運，再買 NT$ ' + (quote.next.min - productSubtotal) + ' 元即享免運費唷！';
+                    tipEl.innerHTML = '冷凍宅配 ' + moneyPlain(homeFeeBase()) + '，滿 ' + moneyPlain(homeFreeAt()) + ' 免運，還差 NT$ ' + (quote.next.min - productSubtotal) + ' 元即享免運費唷！';
                 } else {
                     tipEl.innerHTML = '冷凍宅配 ' + moneyPlain(homeFeeBase()) + '，僅配送台灣本島，限銀行轉帳';
                 }
@@ -1113,7 +1113,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                     ? window.shopShippingTipHtml(productSubtotal, cfg.minOrder, brand.id)
                     : (window.shopShippingTip
                         ? window.shopShippingTip(productSubtotal, cfg.minOrder, brand.id)
-                        : ('再買 NT$ ' + (cfg.freeShipping - productSubtotal) + ' 元即享免運費唷！'));
+                        : ('還差 NT$ ' + (cfg.freeShipping - productSubtotal) + ' 元即享免運費唷！'));
             }
             var promoLineEl = document.getElementById('b5g1-promo-line');
             if (promoLineEl) promoLineEl.style.display = promoApplied ? 'flex' : 'none';

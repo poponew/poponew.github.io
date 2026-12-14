@@ -207,8 +207,8 @@ window.shopSettings = {
                 return "超商冷凍店取運費：" + name + " NT$ " + q.fee;
             }
             var gap = q.next.min - n;
-            if (q.next.fee <= 0) return "超商冷凍店取運費：" + name + " NT$ " + q.fee + "，再買 NT$ " + gap + " 元即享免運費唷！";
-            return "再買 NT$ " + gap + " 元，運費從 " + q.fee + " 變成 " + q.next.fee;
+            if (q.next.fee <= 0) return "超商冷凍店取運費：" + name + " NT$ " + q.fee + "，還差 NT$ " + gap + " 元即享免運費唷！";
+            return "還差 NT$ " + gap + " 元，運費從 " + q.fee + " 變成 " + q.next.fee;
         }
         var brands = shopBrandList();
         var parts = [];
@@ -224,7 +224,7 @@ window.shopSettings = {
         });
         if (allFree) return "已享免運費唷！";
         var now = "超商冷凍店取運費：" + parts.join("、");
-        if (nextFree != null && nextFree > n) return now + "，再買 NT$ " + (nextFree - n) + " 元即享免運費唷！";
+        if (nextFree != null && nextFree > n) return now + "，還差 NT$ " + (nextFree - n) + " 元即享免運費唷！";
         return now;
     };
     window.shopShippingTipHtml = function (subtotal, minOrder, brandId) {
@@ -243,8 +243,8 @@ window.shopSettings = {
                 return "超商冷凍店取運費：" + feePart(q.brand, q.fee);
             }
             var gap = q.next.min - n;
-            if (q.next.fee <= 0) return "超商冷凍店取運費：" + feePart(q.brand, q.fee) + "，再買 NT$ " + gap + " 元即享免運費唷！";
-            return "再買 NT$ " + gap + " 元，運費從 " + q.fee + " 變成 " + q.next.fee;
+            if (q.next.fee <= 0) return "超商冷凍店取運費：" + feePart(q.brand, q.fee) + "，還差 NT$ " + gap + " 元即享免運費唷！";
+            return "還差 NT$ " + gap + " 元，運費從 " + q.fee + " 變成 " + q.next.fee;
         }
         var brands = shopBrandList();
         var parts = [];
@@ -260,7 +260,7 @@ window.shopSettings = {
         });
         if (allFree) return "已享免運費唷！";
         var now = "超商冷凍店取運費：" + parts.join("、");
-        if (nextFree != null && nextFree > n) return now + "，再買 NT$ " + (nextFree - n) + " 元即享免運費唷！";
+        if (nextFree != null && nextFree > n) return now + "，還差 NT$ " + (nextFree - n) + " 元即享免運費唷！";
         return now;
     };
     function shopTaiwanToday() {
