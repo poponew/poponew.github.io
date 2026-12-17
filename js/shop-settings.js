@@ -8,7 +8,7 @@ window.shopSettings = {
         },
         {
             "min": 499,
-            "fee": 50
+            "fee": 45
         },
         {
             "min": 888,
@@ -28,7 +28,7 @@ window.shopSettings = {
                 },
                 {
                     "min": 499,
-                    "fee": 50
+                    "fee": 45
                 },
                 {
                     "min": 888,
@@ -44,14 +44,18 @@ window.shopSettings = {
             "tiers": [
                 {
                     "min": 0,
-                    "fee": 95
+                    "fee": 115
                 },
                 {
                     "min": 499,
-                    "fee": 65
+                    "fee": 85
                 },
                 {
                     "min": 888,
+                    "fee": 45
+                },
+                {
+                    "min": 1200,
                     "fee": 0
                 }
             ]
@@ -61,7 +65,7 @@ window.shopSettings = {
     "homeDeliveryFee": 200,
     "homeDeliveryFree": 1500,
     "homeDeliveryEnabled": false,
-    "sevenDeliveryEnabled": false,
+    "sevenDeliveryEnabled": true,
     "b5g1PopularFreeShip": false,
     "minOrder": 299,
     "codLimit": 2000,
@@ -108,8 +112,8 @@ window.shopSettings = {
         return Object.keys(map).map(function (key) { return map[key]; }).sort(function (a, b) { return a.min - b.min; });
     }
     function shopDefaultBrandTiers(id) {
-        if (id === "seveneleven") return [{ min: 0, fee: 95 }, { min: 499, fee: 65 }, { min: 888, fee: 0 }];
-        return [{ min: 0, fee: 75 }, { min: 499, fee: 50 }, { min: 888, fee: 0 }];
+        if (id === "seveneleven") return [{ min: 0, fee: 115 }, { min: 499, fee: 85 }, { min: 888, fee: 45 }, { min: 1200, fee: 0 }];
+        return [{ min: 0, fee: 75 }, { min: 499, fee: 45 }, { min: 888, fee: 0 }];
     }
     function shopBrandMeta(id) {
         if (id === "seveneleven") return { id: "seveneleven", name: "7-11", label: "7-11冷凍店取", maxGoods: 2000 };
@@ -123,7 +127,7 @@ window.shopSettings = {
         if (!isFinite(fee) || fee < 0) fee = 75;
         var free = parseInt(s.freeShipping, 10);
         if (!isFinite(free) || free < 0) free = 888;
-        rows = [{ min: 0, fee: fee }, { min: 499, fee: 50 }, { min: free, fee: 0 }];
+        rows = [{ min: 0, fee: fee }, { min: 499, fee: 45 }, { min: free, fee: 0 }];
         return shopNormalizeTiers(rows);
     }
     function shopSevenEnabled() {
@@ -750,8 +754,120 @@ window.shopSettings = {
             if (!ntBusy) shopScheduleNt();
         }).observe(document.body, { childList: true, characterData: true, subtree: true });
     }
+    function shopMoneyPlain(n) {
+        var v = parseInt(n, 10);
+        if (!isFinite(v)) v = 0;
+        return "NT$" + v.toLocaleString("en-US");
+    }
+    function shopFindBrand(id) {
+        var found = null;
+        shopBrandList().forEach(function (row) { if (row.id === id) found = row; });
+        return found;
+    }
+    function shopFeeTierParts(tiers) {
+        var list = shopNormalizeTiers(tiers);
+        var parts = [];
+        list.forEach(function (row, i) {
+            if (i === 0) {
+                var next = list[1];
+                if (row.fee <= 0) parts.push("免運");
+                else if (next) parts.push("未滿 " + shopMoneyPlain(next.min) + " 為 " + shopMoneyPlain(row.fee));
+                else parts.push("運費 " + shopMoneyPlain(row.fee));
+                return;
+            }
+            if (row.fee <= 0) parts.push("滿 " + shopMoneyPlain(row.min) + " 免運");
+            else parts.push("滿 " + shopMoneyPlain(row.min) + " 為 " + shopMoneyPlain(row.fee));
+        });
+        return parts;
+    }
+    function shopSevenMaxValue(brand) {
+        var max = parseInt(brand && brand.maxGoods, 10);
+        if (!isFinite(max) || max <= 0) max = parseInt((window.shopSettings || {}).sevenMax, 10);
+        return (isFinite(max) && max > 0) ? max : 0;
+    }
+    // 例：未滿 NT$499 為 NT$115，滿 NT$499 為 NT$85，滿 NT$888 為 NT$45，滿 NT$1,200 免運。商品金額以 NT$2,000 為上限。
+    window.shopFeeHintText = function (brandId) {
+        var id = (brandId === "seveneleven") ? "seveneleven" : "familymart";
+        if (id === "seveneleven" && !shopSevenEnabled()) return "";
+        var brand = shopFindBrand(id);
+        if (!brand) return "";
+        var parts = shopFeeTierParts(brand.tiers);
+        if (!parts.length) return "";
+        var text = parts.join("，");
+        if (id === "seveneleven") {
+            var max = shopSevenMaxValue(brand);
+            if (max > 0) text += "。商品金額以 " + shopMoneyPlain(max) + " 為上限。";
+        }
+        return text;
+    };
+    window.shopKeepFeeText = function () {
+        var bits = [];
+        var fam = shopFindBrand("familymart");
+        if (fam) bits.push("全家：" + shopFeeTierParts(fam.tiers).join("，"));
+        var sev = shopSevenEnabled() ? shopFindBrand("seveneleven") : null;
+        if (sev) bits.push("7-11：" + shopFeeTierParts(sev.tiers).join("，"));
+        if (!bits.length) return "";
+        var text = "（" + bits.join("；");
+        if (sev) {
+            var max = shopSevenMaxValue(sev);
+            if (max > 0) text += "。7-11 商品金額以 " + shopMoneyPlain(max) + " 為上限";
+        }
+        return text + "）。";
+    };
+    var SHOP_KEEP_FEE_RE = /（(?:滿\s*NT\$[\d,]+\s*免運[；;])?(?:未滿\s*NT\$[\d,]+\s*時全家|全家(?:：|未滿|滿|運費|免運)|7-11(?:：|未滿|滿|運費|免運))[^）]*）[。.]?/g;
+    function shopKeepFeeSentenceMatch(text) {
+        SHOP_KEEP_FEE_RE.lastIndex = 0;
+        return SHOP_KEEP_FEE_RE.test(String(text || ""));
+    }
+    function shopReplaceKeepFeeText(keep, keepText) {
+        var nodes = [];
+        var walker = document.createTreeWalker(keep, NodeFilter.SHOW_TEXT, null);
+        var node;
+        while ((node = walker.nextNode())) {
+            var v = node.nodeValue || "";
+            if (v.indexOf("全家") === -1 && v.indexOf("7-11") === -1) continue;
+            var nv = v.replace(SHOP_KEEP_FEE_RE, function () { return keepText; });
+            if (nv !== v) node.nodeValue = nv;
+        }
+        // NT$ 會被拆成獨立的 span，句子可能跨多個文字節點：改用整個元素的文字判斷
+        var all = keep.querySelectorAll("span, p, li, div");
+        for (var i = 0; i < all.length; i++) {
+            var el = all[i];
+            if (!shopKeepFeeSentenceMatch(el.textContent)) continue;
+            var childHas = false;
+            for (var j = 0; j < el.children.length; j++) {
+                if (shopKeepFeeSentenceMatch(el.children[j].textContent)) { childHas = true; break; }
+            }
+            if (childHas) continue;
+            var replaced = String(el.textContent).replace(SHOP_KEEP_FEE_RE, function () { return keepText; });
+            if (replaced !== el.textContent) el.textContent = replaced;
+        }
+    }
+    function shopApplyFeeTexts() {
+        ["familymart", "seveneleven"].forEach(function (id) {
+            var el = document.getElementById(id + "-fee-hint");
+            if (!el) return;
+            var text = window.shopFeeHintText(id);
+            if (text) el.textContent = text;
+        });
+        var keep = document.querySelector(".keep-body");
+        if (!keep || !window.shopKeepFeeText) return;
+        var keepText = window.shopKeepFeeText();
+        if (!keepText) return;
+        shopReplaceKeepFeeText(keep, keepText);
+        if (!keep._shopFeeWatch && window.MutationObserver) {
+            keep._shopFeeWatch = true;
+            var busy = false;
+            new MutationObserver(function () {
+                if (busy) return;
+                busy = true;
+                try { shopReplaceKeepFeeText(keep, window.shopKeepFeeText()); } finally { setTimeout(function () { busy = false; }, 0); }
+            }).observe(keep, { childList: true, subtree: true });
+        }
+    }
     function shopBoot() {
         window.shopApplyPrices();
+        shopApplyFeeTexts();
         shopWatchNt();
         shopEnsureNt();
         shopShowPauseModal();

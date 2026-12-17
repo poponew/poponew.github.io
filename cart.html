@@ -13,12 +13,12 @@
     </script>
     <title>購物車結帳 - Poponew手作甜點</title>
     <meta name="robots" content="noindex, follow">
-    <meta name="description" content="Poponew手作甜點購物車結帳。全店滿 NT$ 888 免運。">
+    <meta name="description" content="Poponew手作甜點購物車結帳。全家滿 888 免運。">
     <meta property="og:site_name" content="Poponew手作甜點">
     <meta property="og:locale" content="zh_TW">
     <meta property="og:type" content="website">
     <meta property="og:title" content="購物車結帳 - Poponew手作甜點">
-    <meta property="og:description" content="Poponew手作甜點購物車結帳。全店滿 NT$ 888 免運。">
+    <meta property="og:description" content="Poponew手作甜點購物車結帳。全家滿 888 免運。">
     <meta property="og:image" content="https://poponew.github.io/og-image.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
@@ -41,7 +41,10 @@
 .shipping-brand-card { border: 1px solid #e7e5e4; background: #fafaf9; border-radius: 0.75rem; }
         .store-lookup-link .shop-brand-logo { height: 16px; width: auto; margin: 0 0.3em 0 0; vertical-align: -0.2em; }
         .store-frozen-wrap { margin-top: 10px; max-width: 100%; line-height: 1.7; }
-        #store-frozen-link { display: inline; width: auto; }
+        #store-frozen-link { display: inline-flex; align-items: center; gap: 0.25rem; width: auto; max-width: 100%; margin-top: 2px; padding: 0.45rem 0.95rem; min-height: 2.5rem; border-radius: 9999px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-size: 14px !important; font-weight: 600; line-height: 1.4; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: background-color .15s, border-color .15s; -webkit-tap-highlight-color: transparent; }
+        #store-frozen-link:hover, #store-frozen-link:focus-visible { background: #fef3c7; border-color: #f59e0b; color: #78350f; text-decoration: none; }
+        #store-frozen-link:active { background: #fde68a; }
+        #store-frozen-link[hidden] { display: none; }
         .store-frozen-hint { display: block; width: fit-content; max-width: 100%; margin: 6px 0 0; background: #fff3b0; padding: 1px 6px; border-radius: 4px; font-size: 12px; line-height: 1.6; color: #57534e; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
         .store-frozen-hint { white-space: nowrap; max-width: none; font-size: min(12px, 2.7vw); padding-left: 5px; padding-right: 5px; }
         .store-frozen-hint[hidden] { display: none; }
@@ -148,14 +151,14 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                             <input type="radio" name="shipping_brand" value="familymart" checked class="w-4 h-4 text-amber-700" onchange="onShippingBrandChange()">
                             <span class="text-sm font-semibold text-stone-700 inline-flex items-center"><img class="shop-brand-logo" src="images/icons/familymart.svg" alt="全家" aria-label="全家" height="22">冷凍店取</span>
                         </span>
-                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="familymart-fee-hint">未滿 NT$499 為 NT$75，滿 NT$499 為 NT$50，滿 NT$888 免運</span>
+                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="familymart-fee-hint">未滿 NT$499 為 NT$75，滿 NT$499 為 NT$45，滿 NT$888 免運</span>
                     </label>
                     <label id="card-seveneleven" class="shipping-brand-card flex flex-col gap-1 p-3 cursor-pointer transition">
                         <span class="flex items-center gap-2">
                             <input type="radio" name="shipping_brand" value="seveneleven" class="w-4 h-4 text-amber-700" onchange="onShippingBrandChange()">
                             <span class="text-sm font-semibold text-stone-700 inline-flex items-center"><img class="shop-brand-logo" src="images/icons/711.svg" alt="7-11" aria-label="7-11" height="22">冷凍店取</span>
                         </span>
-                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="seveneleven-fee-hint">未滿 NT$499 為 NT$95，滿 NT$499 為 NT$65，滿 NT$888 免運。商品金額以 NT$2,000 為上限。</span>
+                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="seveneleven-fee-hint">未滿 NT$499 為 NT$115，滿 NT$499 為 NT$85，滿 NT$888 為 NT$45，滿 NT$1,200 免運。商品金額以 NT$2,000 為上限。</span>
                     </label>
                     <label id="card-homefrozen" class="shipping-brand-card flex flex-col gap-1 p-3 cursor-pointer transition" style="grid-column:1 / -1">
                         <span class="flex items-center gap-2">
@@ -440,8 +443,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var row = s.shippingBrands && s.shippingBrands[id];
             if (row && Array.isArray(row.tiers) && row.tiers.length) return row.tiers;
             if (id !== 'seveneleven' && Array.isArray(s.shippingTiers) && s.shippingTiers.length) return s.shippingTiers;
-            if (id === 'seveneleven') return [{ min: 0, fee: 95 }, { min: 499, fee: 65 }, { min: 888, fee: 0 }];
-            return [{ min: 0, fee: 75 }, { min: 499, fee: 50 }, { min: 888, fee: 0 }];
+            if (id === 'seveneleven') return [{ min: 0, fee: 115 }, { min: 499, fee: 85 }, { min: 888, fee: 45 }, { min: 1200, fee: 0 }];
+            return [{ min: 0, fee: 75 }, { min: 499, fee: 45 }, { min: 888, fee: 0 }];
         }
         function shopCfgQuote(subtotal, brandId) {
             var id = brandId || shopSelectedBrandId();
