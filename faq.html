@@ -433,10 +433,22 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         function changeFontSize(delta) {
             currentFontSize = Math.min(Math.max(currentFontSize + delta * 2, 14), 22);
             applyFontSize(currentFontSize);
+            if (typeof gtag === 'function') {
+                gtag('event', 'font_size_click', {
+                    button: delta > 0 ? 'A+' : 'A-',
+                    font_size: currentFontSize
+                });
+            }
         }
         function resetFontSize() {
             currentFontSize = 16;
             applyFontSize(currentFontSize);
+            if (typeof gtag === 'function') {
+                gtag('event', 'font_size_click', {
+                    button: 'reset',
+                    font_size: currentFontSize
+                });
+            }
         }
         function applyFontSize(size) {
             document.documentElement.style.fontSize = "16px";

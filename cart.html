@@ -740,16 +740,19 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var el = document.getElementById('home-address');
             var addr = homeAddressValue();
             if (!addr) {
+                cartGa4Blocked('missing_home_address', 'home-address');
                 alert('❌ 請填寫冷凍宅配的收件地址');
                 if (el) el.focus();
                 return false;
             }
             if (addr.length < 8 || !/[縣市]/.test(addr) || !/\d/.test(addr)) {
+                cartGa4Blocked('incomplete_home_address', 'home-address');
                 alert('❌ 請填寫完整收件地址（縣市＋鄉鎮區＋路街＋門牌號碼）');
                 if (el) el.focus();
                 return false;
             }
             if (OFFSHORE_RE.test(addr)) {
+                cartGa4Blocked('offshore_home_address', 'home-address');
                 alert('❌ 冷凍宅配僅配送台灣本島，暫不寄離島');
                 if (el) el.focus();
                 return false;
@@ -829,6 +832,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var dateEl = document.getElementById('pickup-date');
             var timeEl = document.getElementById('pickup-time');
             if (!pickupField('line-name')) {
+                cartGa4Blocked('missing_line_name', 'line-name');
                 alert('❌ 請填寫 LINE 顯示名稱');
                 if (lineEl) lineEl.focus();
                 return false;
@@ -836,16 +840,19 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var minDate = taipeiTomorrowStr();
             var dateVal = pickupField('pickup-date');
             if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+                cartGa4Blocked('missing_pickup_date', 'pickup-date');
                 alert('❌ 請選擇預約面交日期');
                 if (dateEl) dateEl.focus();
                 return false;
             }
             if (dateVal < minDate) {
+                cartGa4Blocked('pickup_date_too_early', 'pickup-date');
                 alert('❌ 預約面交日期最早為隔天（' + minDate + '），急單請於官方 LINE 詢問');
                 if (dateEl) dateEl.focus();
                 return false;
             }
             if (!pickupField('pickup-time')) {
+                cartGa4Blocked('missing_pickup_time', 'pickup-time');
                 alert('❌ 請選擇預約面交時段');
                 if (timeEl) timeEl.focus();
                 return false;
@@ -912,6 +919,10 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             if (hint) hint.hidden = !tip;
         }
         function onShippingBrandChange() {
+            try {
+                var gaBrand = shopSelectedBrand();
+                cartGa4('cart_shipping_select', { shipping_brand: shopSelectedBrandId(), shipping_label: gaBrand && gaBrand.label ? gaBrand.label : '' });
+            } catch (e) {}
             var frozenConfirm = document.getElementById('store-frozen-confirm');
             if (frozenConfirm) frozenConfirm.checked = false;
             syncShippingBrandCards();
@@ -1286,6 +1297,15 @@ document.getElementById('subtotal-price').innerText = productSubtotal;
         var PENDING_ORDER_KEY = 'poponew_pending_order';
         var PENDING_ORDER_TTL_MS = 6 * 60 * 60 * 1000;
         var orderEmailIssue = false;
+        // GA4 結帳流程追蹤（只送事件，不影響下單）
+        function cartGa4(name, params) {
+            try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {}
+        }
+        function cartGa4Blocked(reason, field) {
+            var p = { reason: reason };
+            if (field) p.field = field;
+            cartGa4('cart_submit_blocked', p);
+        }
         function pendingOrderSignature(parts) {
             try { return JSON.stringify(parts) + '|' + JSON.stringify(cart); } catch (e) { return String(Date.now()); }
         }
@@ -1336,12 +1356,14 @@ function submitOrder(event) {
             event.preventDefault();
             if (orderSubmitPending) return;
             if (window.shopOrdersPaused && window.shopOrdersPaused()) {
+                cartGa4Blocked('orders_paused');
                 alert(window.shopOrdersPausedNote ? window.shopOrdersPausedNote() : '先暫停接單囉');
                 return;
             }
 
             var giftProblemId = cartGiftProblem();
             if (giftProblemId) {
+                cartGa4Blocked('missing_gift');
                 alert('❌ ' + promoCartMsg(giftProblemId));
                 return;
             }
@@ -1350,6 +1372,7 @@ function submitOrder(event) {
             const phonePattern = /^09\d{8}$/;
             
             if (!phonePattern.test(phoneValue)) {
+                cartGa4Blocked('invalid_phone', 'phone');
                 alert('❌ 請輸入正確的台灣手機號碼格式（例如：0912345678）');
                 phoneInput.focus();
                 return;
@@ -1358,15 +1381,18 @@ function submitOrder(event) {
             var storeNameEl = document.getElementById('store-name');
             var storeName = storeNameEl ? storeNameEl.value.trim() : '';
             if (!brandChecked()) {
+                cartGa4Blocked('missing_shipping_method', 'shipping_brand');
                 alert('❌ 請選擇取貨方式');
                 return;
             }
             if (isStoreBrand() && !storeName) {
+                cartGa4Blocked('missing_store_name', 'store-name');
                 alert('❌ 請填寫門市名稱');
                 if (storeNameEl) storeNameEl.focus();
                 return;
             }
             if (isStoreBrand() && (storeName.length < 2 || /^(台|臺)?.{1,3}(市|縣)$/.test(storeName))) {
+                cartGa4Blocked('incomplete_store_name', 'store-name');
                 alert('❌ 請填寫完整門市名稱（例：復崙店）');
                 if (storeNameEl) storeNameEl.focus();
                 return;
@@ -1374,6 +1400,7 @@ function submitOrder(event) {
             if (isStoreBrand()) {
                 var frozenConfirmEl = document.getElementById('store-frozen-confirm');
                 if (!frozenConfirmEl || !frozenConfirmEl.checked) {
+                    cartGa4Blocked('missing_frozen_confirm', 'store-frozen-confirm');
                     alert('❌ 請先查詢並確認門市有提供冷凍店到店取件，再勾選「我已確認此門市有提供冷凍店到店取件」');
                     if (frozenConfirmEl) frozenConfirmEl.focus();
                     return;
@@ -1383,13 +1410,15 @@ function submitOrder(event) {
             if (isHomeDelivery() && !validateHomeDelivery()) return;
             var overMax = brandOverGoodsLimit();
             if (overMax) {
+                cartGa4Blocked('over_goods_limit');
                 alert('❌ ' + shopSelectedBrand().name + ' 冷凍店取的商品金額上限為 ' + moneyPlain(overMax) + '。請改選全家，或減少購物車金額後再下單。');
                 return;
             }
 
-            if(!document.getElementById('not-robot').checked){alert('請勾選我不是機器人');return;}
+            if(!document.getElementById('not-robot').checked){cartGa4Blocked('missing_captcha', 'not-robot');alert('請勾選我不是機器人');return;}
             const cfg = shopCfg();
             if (productSubtotal < minOrderFor(cfg)) {
+                cartGa4Blocked('below_min_order');
                 alert('還差 NT$ ' + Math.max(Math.ceil(cfg.minOrder - productSubtotal), 1) + ' 才能結帳唷（最低消費 NT$ ' + cfg.minOrder + '）');
                 return;
             }
@@ -1548,12 +1577,14 @@ function submitOrder(event) {
                     customer_note: params.customer_note
             };
             var finished = false;
+            var cartGa4HttpError = false;
             var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
             var timeoutId = setTimeout(function() {
                 if (finished) return;
                 finished = true;
                 if (controller) controller.abort();
                 console.error("同步失敗: timeout");
+                cartGa4('cart_submit_error', { reason: 'timeout' });
                 showOrderSubmitError();
             }, 30000);
             var fetchOpts = {
@@ -1564,7 +1595,7 @@ function submitOrder(event) {
             if (controller) fetchOpts.signal = controller.signal;
             fetch(webAppUrl, fetchOpts)
             .then(function(res) {
-                if (!res.ok) throw new Error("HTTP " + res.status);
+                if (!res.ok) { cartGa4HttpError = true; throw new Error("HTTP " + res.status); }
                 return res.text();
             })
             .then(function(respText) {
@@ -1576,6 +1607,7 @@ function submitOrder(event) {
                     showOrderSuccess(params.order_id);
                 } else {
                     console.error("同步失敗，後端回應:", respText);
+                    cartGa4('cart_submit_error', { reason: 'backend_rejected' });
                     showOrderSubmitError();
                 }
             })
@@ -1584,6 +1616,7 @@ function submitOrder(event) {
                 finished = true;
                 clearTimeout(timeoutId);
                 console.error("同步失敗:", error);
+                cartGa4('cart_submit_error', { reason: cartGa4HttpError ? 'http_error' : 'network_error' });
                 showOrderSubmitError();
             });
         }
@@ -1658,6 +1691,55 @@ function submitOrder(event) {
                 renderCart();
             }
         });
+        // GA4：送出前的瀏覽器原生驗證（必填欄位、手機／Email 格式、我不是機器人）與送出鈕被停用時的點擊
+        (function () {
+            var form = document.getElementById('orderForm');
+            if (!form) return;
+            var invalidReported = false;
+            function beginAttempt() { invalidReported = false; }
+            var submitBtn = document.getElementById('submit-btn');
+            document.addEventListener('click', function (e) {
+                var t = e.target;
+                if (submitBtn && t && (t === submitBtn || submitBtn.contains(t))) beginAttempt();
+            }, true);
+            document.addEventListener('keydown', function (e) {
+                if (e.key !== 'Enter' || !e.target || e.target.tagName === 'TEXTAREA') return;
+                if (form.contains(e.target)) beginAttempt();
+            }, true);
+            form.addEventListener('invalid', function (e) {
+                if (invalidReported) return;
+                invalidReported = true;
+                var el = e.target;
+                var field = el ? (el.id || el.name || '') : '';
+                var reason = 'html5_required';
+                if (el && el.id === 'not-robot') reason = 'missing_captcha';
+                else if (el && el.validity && (el.validity.patternMismatch || el.validity.typeMismatch)) reason = el.id === 'phone' ? 'invalid_phone' : (el.id === 'email' ? 'invalid_email' : 'invalid_format');
+                cartGa4Blocked(reason, field);
+            }, true);
+            // 送出鈕被停用時（空車、暫停接單、未達最低消費、未選贈品、超過金額上限），點擊不會送出表單，改用座標判斷
+            document.addEventListener('pointerdown', function (e) {
+                if (!submitBtn || !submitBtn.disabled || orderSubmitPending) return;
+                if (typeof e.clientX !== 'number' || (e.clientX === 0 && e.clientY === 0)) return;
+                var r = submitBtn.getBoundingClientRect();
+                if (!r.width || e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+                try {
+                    var hasItems = Object.keys(cart).some(function (id) { return cart[id] > 0; });
+                    var reason = '';
+                    if (!hasItems) reason = 'empty_cart';
+                    else if (window.shopOrdersPaused && window.shopOrdersPaused()) reason = 'orders_paused';
+                    else if (productSubtotal < minOrderFor(shopCfg())) reason = 'below_min_order';
+                    else if (cartGiftProblem()) reason = 'missing_gift';
+                    else if (brandOverGoodsLimit()) reason = 'over_goods_limit';
+                    if (reason) cartGa4Blocked(reason);
+                } catch (err) {}
+            }, true);
+            var frozenLink = document.getElementById('store-frozen-link');
+            if (frozenLink) frozenLink.addEventListener('click', function () {
+                var brand = '';
+                try { brand = shopSelectedBrandId(); } catch (e) {}
+                cartGa4('cart_frozen_store_lookup', { shipping_brand: brand });
+            });
+        })();
     </script>
     <!-- 自訂精美訂單提示視窗 (Modal) -->
     <div id="custom-alert-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
@@ -1685,10 +1767,22 @@ function submitOrder(event) {
         function changeFontSize(delta) {
             currentFontSize = Math.min(Math.max(currentFontSize + delta * 2, 14), 22);
             applyFontSize(currentFontSize);
+            if (typeof gtag === 'function') {
+                gtag('event', 'font_size_click', {
+                    button: delta > 0 ? 'A+' : 'A-',
+                    font_size: currentFontSize
+                });
+            }
         }
         function resetFontSize() {
             currentFontSize = 16;
             applyFontSize(currentFontSize);
+            if (typeof gtag === 'function') {
+                gtag('event', 'font_size_click', {
+                    button: 'reset',
+                    font_size: currentFontSize
+                });
+            }
         }
         function applyFontSize(size) {
             document.documentElement.style.fontSize = "16px";

@@ -657,11 +657,23 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             // 限制字級範圍：最小 14px，最大 22px
             currentFontSize = Math.min(Math.max(currentFontSize + delta * 2, 14), 22);
             applyFontSize(currentFontSize);
+            if (typeof gtag === 'function') {
+                gtag('event', 'font_size_click', {
+                    button: delta > 0 ? 'A+' : 'A-',
+                    font_size: currentFontSize
+                });
+            }
         }
 
         function resetFontSize() {
             currentFontSize = 16;
             applyFontSize(currentFontSize);
+            if (typeof gtag === 'function') {
+                gtag('event', 'font_size_click', {
+                    button: 'reset',
+                    font_size: currentFontSize
+                });
+            }
         }
 
         function applyFontSize(size) {

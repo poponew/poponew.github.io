@@ -309,7 +309,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             }
         }
         function calculatePageTotal() { var cfg = shop(); var entireCartTotal = 0; for (var id in cart) { entireCartTotal += (window.shopSalePrice ? window.shopSalePrice(window.allProductsLookup[id] || 0, window.shopSaleLookup && window.shopSaleLookup[id]) : (window.allProductsLookup[id] || 0)) * cart[id]; } document.getElementById("entire-cart-total").innerText = entireCartTotal; var tipElement = document.getElementById("free-shipping-tip"); tipElement.innerText = window.shopShippingTip ? window.shopShippingTip(entireCartTotal, cfg.minOrder) : ("⚠️ 本商店最低結帳金額為 NT$ " + cfg.minOrder + " 元唷！"); var bulkTip = document.getElementById("bulk-order-tip"); if (bulkTip) { if (entireCartTotal > cfg.bulkOrder) { bulkTip.classList.remove("hidden"); bulkTip.innerText = "您的訂購數量較大，屬於大宗/企業訂單。為了保障您的權益與確認出貨檔期，請直接透過網站下方聯絡方式聯繫我們由專人為您服務！"; } else { bulkTip.classList.add("hidden"); bulkTip.innerText = ""; } } var codTip = document.getElementById("cod-limit-tip"); if (codTip) { if (entireCartTotal >= cfg.codLimit) { codTip.classList.remove("hidden"); codTip.innerText = "訂單滿 NT$ " + cfg.codLimit.toLocaleString() + " 僅提供銀行轉帳匯款唷！"; } else { codTip.classList.add("hidden"); codTip.innerText = ""; } } }
-        function saveToCartAndGo() { var cfg = shop(); var entireCartTotal = 0; for (var id in cart) { entireCartTotal += (window.shopSalePrice ? window.shopSalePrice(window.allProductsLookup[id] || 0, window.shopSaleLookup && window.shopSaleLookup[id]) : (window.allProductsLookup[id] || 0)) * cart[id]; } if (entireCartTotal === 0) { alert("您目前尚未選擇任何數量唷！"); return; } localStorage.setItem("poponew_cart", JSON.stringify(cart));
+        function saveToCartAndGo() { var cfg = shop(); var entireCartTotal = 0; for (var id in cart) { entireCartTotal += (window.shopSalePrice ? window.shopSalePrice(window.allProductsLookup[id] || 0, window.shopSaleLookup && window.shopSaleLookup[id]) : (window.allProductsLookup[id] || 0)) * cart[id]; } if (entireCartTotal === 0) { if (document.getElementById("gift-picker")) { try { ga4Track("b5g1_checkout_blocked", { page: location.pathname, is_b5g1: true }); } catch (e) {} } alert("您目前尚未選擇任何數量唷！"); return; } localStorage.setItem("poponew_cart", JSON.stringify(cart));
             // Meta Pixel
             if (window.fbq) fbq("track", "InitiateCheckout", { value: entireCartTotal, currency: "TWD" });
             ga4Track("begin_checkout", { currency: "TWD", value: entireCartTotal, items: ga4CartItems(cart) });
@@ -493,10 +493,22 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         function changeFontSize(delta) {
             currentFontSize = Math.min(Math.max(currentFontSize + delta * 2, 14), 22);
             applyFontSize(currentFontSize);
+            if (typeof gtag === 'function') {
+                gtag('event', 'font_size_click', {
+                    button: delta > 0 ? 'A+' : 'A-',
+                    font_size: currentFontSize
+                });
+            }
         }
         function resetFontSize() {
             currentFontSize = 16;
             applyFontSize(currentFontSize);
+            if (typeof gtag === 'function') {
+                gtag('event', 'font_size_click', {
+                    button: 'reset',
+                    font_size: currentFontSize
+                });
+            }
         }
         function applyFontSize(size) {
             document.documentElement.style.fontSize = "16px";
