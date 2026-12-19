@@ -1,6 +1,6 @@
 window.shopSettings = {
     "shippingFee": 75,
-    "freeShipping": 888,
+    "freeShipping": 588,
     "shippingTiers": [
         {
             "min": 0,
@@ -11,7 +11,7 @@ window.shopSettings = {
             "fee": 45
         },
         {
-            "min": 888,
+            "min": 588,
             "fee": 0
         }
     ],
@@ -31,7 +31,7 @@ window.shopSettings = {
                     "fee": 45
                 },
                 {
-                    "min": 888,
+                    "min": 588,
                     "fee": 0
                 }
             ]
@@ -51,7 +51,7 @@ window.shopSettings = {
                     "fee": 85
                 },
                 {
-                    "min": 888,
+                    "min": 588,
                     "fee": 45
                 },
                 {
@@ -73,7 +73,7 @@ window.shopSettings = {
     "discountFold": 10,
     "discountStart": "",
     "discountEnd": "",
-    "ordersPaused": false,
+    "ordersPaused": true,
     "ordersPausedNote": "手工甜點趕製中 (｡ŏ_ŏ)，目前暫停接單。已下單不受影響。恢復下單時會在官方 LINE 推播唷~",
     "newAutoPin": false,
     "footerLinks": [
@@ -112,8 +112,8 @@ window.shopSettings = {
         return Object.keys(map).map(function (key) { return map[key]; }).sort(function (a, b) { return a.min - b.min; });
     }
     function shopDefaultBrandTiers(id) {
-        if (id === "seveneleven") return [{ min: 0, fee: 115 }, { min: 499, fee: 85 }, { min: 888, fee: 45 }, { min: 1200, fee: 0 }];
-        return [{ min: 0, fee: 75 }, { min: 499, fee: 45 }, { min: 888, fee: 0 }];
+        if (id === "seveneleven") return [{ min: 0, fee: 115 }, { min: 499, fee: 85 }, { min: 588, fee: 45 }, { min: 1200, fee: 0 }];
+        return [{ min: 0, fee: 75 }, { min: 499, fee: 45 }, { min: 588, fee: 0 }];
     }
     function shopBrandMeta(id) {
         if (id === "seveneleven") return { id: "seveneleven", name: "7-11", label: "7-11冷凍店取", maxGoods: 2000 };
@@ -126,7 +126,7 @@ window.shopSettings = {
         var fee = parseInt(s.shippingFee, 10);
         if (!isFinite(fee) || fee < 0) fee = 75;
         var free = parseInt(s.freeShipping, 10);
-        if (!isFinite(free) || free < 0) free = 888;
+        if (!isFinite(free) || free < 0) free = 588;
         rows = [{ min: 0, fee: fee }, { min: 499, fee: 45 }, { min: free, fee: 0 }];
         return shopNormalizeTiers(rows);
     }
@@ -552,7 +552,7 @@ window.shopSettings = {
         return { n: n, floor: floor, below: floor > 0 && n < floor, gap: Math.max(Math.ceil(floor - n), 0) };
     }
     function shopPickupTipHtml() {
-        return "<span style=\"display:block;margin-top:2px\">📍 高雄另可選「面交自取」（免運、無最低消費）</span>";
+        return "<span style=\"display:block;margin-top:2px\">📍 高雄另可選「面交自取」（免運、享 9 折、無最低消費）</span>";
     }
     window.shopMinOrderTipHtml = function (subtotal, minOrder) {
         var st = shopMinOrderState(subtotal, minOrder);
@@ -785,7 +785,7 @@ window.shopSettings = {
         if (!isFinite(max) || max <= 0) max = parseInt((window.shopSettings || {}).sevenMax, 10);
         return (isFinite(max) && max > 0) ? max : 0;
     }
-    // 例：未滿 NT$499 為 NT$115，滿 NT$499 為 NT$85，滿 NT$888 為 NT$45，滿 NT$1,200 免運。商品金額以 NT$2,000 為上限。
+    // 例：未滿 NT$499 為 NT$115，滿 NT$499 為 NT$85，滿 NT$588 為 NT$45，滿 NT$1,200 免運。商品金額以 NT$2,000 為上限。
     window.shopFeeHintText = function (brandId) {
         var id = (brandId === "seveneleven") ? "seveneleven" : "familymart";
         if (id === "seveneleven" && !shopSevenEnabled()) return "";
