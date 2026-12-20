@@ -218,17 +218,29 @@ window.shopSettings = {
         var parts = [];
         var nextFree = null;
         var allFree = brands.length > 0;
+        var anyFree = false;
         brands.forEach(function (brand) {
             var q = window.shopShippingQuote(n, brand.id);
             if (q.fee > 0) allFree = false;
-            parts.push(brand.name + " NT$ " + q.fee);
+            else anyFree = true;
+            parts.push(brand.name + " NT$ " + q.fee + (q.fee <= 0 ? "（已免運）" : ""));
             brand.tiers.forEach(function (row) {
                 if (row.fee <= 0 && row.min > n && (nextFree === null || row.min < nextFree)) nextFree = row.min;
             });
         });
         if (allFree) return "已享免運費唷！";
         var now = "超商冷凍店取運費：" + parts.join("、");
-        if (nextFree != null && nextFree > n) return now + "，還差 NT$ " + (nextFree - n) + " 元即享免運費唷！";
+        if (anyFree) return now;
+        if (nextFree != null && nextFree > n) {
+            var freeNames = [];
+            brands.forEach(function (brand) {
+                var hit = false;
+                brand.tiers.forEach(function (row) { if (row.fee <= 0 && row.min === nextFree) hit = true; });
+                if (hit) freeNames.push(brand.name);
+            });
+            var who = (brands.length > 1 && freeNames.length === 1) ? freeNames[0] : "";
+            return now + "，還差 NT$ " + (nextFree - n) + " 元即享" + (who ? who + "免運" : "免運費") + "唷！";
+        }
         return now;
     };
     window.shopShippingTipHtml = function (subtotal, minOrder, brandId) {
@@ -254,17 +266,29 @@ window.shopSettings = {
         var parts = [];
         var nextFree = null;
         var allFree = brands.length > 0;
+        var anyFree = false;
         brands.forEach(function (brand) {
             var q = window.shopShippingQuote(n, brand.id);
             if (q.fee > 0) allFree = false;
-            parts.push(feePart(brand, q.fee));
+            else anyFree = true;
+            parts.push(feePart(brand, q.fee) + (q.fee <= 0 ? "（已免運）" : ""));
             brand.tiers.forEach(function (row) {
                 if (row.fee <= 0 && row.min > n && (nextFree === null || row.min < nextFree)) nextFree = row.min;
             });
         });
         if (allFree) return "已享免運費唷！";
         var now = "超商冷凍店取運費：" + parts.join("、");
-        if (nextFree != null && nextFree > n) return now + "，還差 NT$ " + (nextFree - n) + " 元即享免運費唷！";
+        if (anyFree) return now;
+        if (nextFree != null && nextFree > n) {
+            var freeNames = [];
+            brands.forEach(function (brand) {
+                var hit = false;
+                brand.tiers.forEach(function (row) { if (row.fee <= 0 && row.min === nextFree) hit = true; });
+                if (hit) freeNames.push(brand.name);
+            });
+            var who = (brands.length > 1 && freeNames.length === 1) ? freeNames[0] : "";
+            return now + "，還差 NT$ " + (nextFree - n) + " 元即享" + (who ? who + "免運" : "免運費") + "唷！";
+        }
         return now;
     };
     function shopTaiwanToday() {
