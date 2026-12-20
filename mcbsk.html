@@ -93,7 +93,12 @@
         .flavor-lb-price { position: absolute; right: 100%; top: 50%; transform: translateY(-50%); margin: 0 0.5rem 0 0; display: flex; align-items: center; height: 2.5rem; font-size: 0.875rem; font-weight: 700; color: #1c1917; background: rgba(255,255,255,0.8); border: none; border-radius: 0.75rem; padding: 0 0.75rem; line-height: 1; white-space: nowrap; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
         .allergen-note { margin-top: 0.75rem; font-size: 0.75rem; line-height: 1.6; color: #78716c; }
         .allergen-note a { font-weight: 600; color: #b45309; text-decoration: underline; text-underline-offset: 2px; }
-        .product-title-row { display: flex; align-items: flex-start; gap: 0.2em; min-width: 0; margin-bottom: 0.5rem; }
+        .product-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; min-width: 0; margin-bottom: 0.5rem; }
+        .product-share-btn { flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; height: 32px; min-width: 64px; padding: 0 0.6rem; margin-top: -2px; border-radius: 9999px; border: 1px solid #e7e5e4; background: #fafaf9; color: #57534e; font-size: 0.8rem; font-weight: 600; line-height: 1; white-space: nowrap; cursor: pointer; transition: background-color .15s, border-color .15s, color .15s; -webkit-tap-highlight-color: transparent; }
+        .product-share-btn:hover, .product-share-btn:focus-visible, .product-share-btn.is-copied { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+        .product-share-btn:focus-visible { outline: 2px solid #fcd34d; outline-offset: 2px; }
+        .product-share-icon { width: 0.95rem; height: 0.95rem; flex-shrink: 0; display: block; }
+        @media (max-width: 420px) { .product-share-btn { height: 30px; min-width: 58px; padding: 0 0.5rem; font-size: 0.75rem; } }
         .product-page-title { font-weight: 700; color: #44403c; line-height: 1.25; white-space: nowrap; overflow: hidden; min-width: 0; flex: 1; font-size: clamp(0.9rem, 5.4vw, 1.5rem); }
         .card-new-mark { font-family: ui-sans-serif, system-ui, sans-serif; color: #b45309; font-weight: 700; font-size: 0.75rem; line-height: 1; flex-shrink: 0; white-space: nowrap; }
         .product-nav-brand { white-space: nowrap; font-size: clamp(0.95rem, 4.4vw, 1.25rem); }
@@ -155,6 +160,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             <div class="mb-6">
                 <div class="product-title-row">
                     <h1 id="product-page-title" class="product-page-title">日式抹茶巴斯克</h1>
+                    <button type="button" id="product-share-btn" class="product-share-btn" aria-label="分享商品"><svg class="product-share-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg><span class="product-share-label product-share-label-default">分享</span><span class="product-share-label product-share-label-done" hidden>已複製</span></button>
                 </div>
             </div>
             <div class="font-zoom">
@@ -460,6 +466,91 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             if (document.readyState === "complete") fitProductTitle();
             else window.addEventListener("load", fitProductTitle);
             fitProductTitle();
+        })();
+        (function initProductShare() {
+            var btn = document.getElementById("product-share-btn");
+            if (!btn) return;
+            var labelDefault = btn.querySelector(".product-share-label-default");
+            var labelDone = btn.querySelector(".product-share-label-done");
+            var resetTimer = null;
+            function showCopied() {
+                if (labelDefault) labelDefault.hidden = true;
+                if (labelDone) labelDone.hidden = false;
+                btn.classList.add("is-copied");
+                btn.setAttribute("aria-label", "已複製連結");
+                if (resetTimer) clearTimeout(resetTimer);
+                resetTimer = setTimeout(function() {
+                    if (labelDefault) labelDefault.hidden = false;
+                    if (labelDone) labelDone.hidden = true;
+                    btn.classList.remove("is-copied");
+                    btn.setAttribute("aria-label", "分享商品");
+                }, 2000);
+            }
+            function getShareUrl() {
+                if (location.protocol === "http:" || location.protocol === "https:") return window.location.href;
+                var canon = document.querySelector('link[rel="canonical"]');
+                if (canon && canon.href && /^https?:/i.test(canon.href)) return canon.href;
+                var og = document.querySelector('meta[property="og:url"]');
+                var ogUrl = og ? String(og.getAttribute("content") || "").trim() : "";
+                if (/^https?:/i.test(ogUrl)) return ogUrl;
+                return window.location.href;
+            }
+            function legacyCopy(text) {
+                var ta = document.createElement("textarea");
+                ta.value = text;
+                ta.setAttribute("readonly", "");
+                ta.style.position = "fixed";
+                ta.style.top = "0";
+                ta.style.left = "0";
+                ta.style.width = "1px";
+                ta.style.height = "1px";
+                ta.style.padding = "0";
+                ta.style.border = "0";
+                ta.style.opacity = "0";
+                var active = document.activeElement;
+                document.body.appendChild(ta);
+                var ok = false;
+                try {
+                    ta.focus();
+                    ta.select();
+                    ta.setSelectionRange(0, ta.value.length);
+                    ok = document.execCommand("copy");
+                } catch (e) { ok = false; }
+                document.body.removeChild(ta);
+                try { if (active && active.focus) active.focus(); } catch (e) {}
+                try { btn.focus({ preventScroll: true }); } catch (e) {}
+                return ok;
+            }
+            function copyUrl() {
+                var url = getShareUrl();
+                if (location.protocol !== "file:" && navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext !== false) {
+                    try {
+                        navigator.clipboard.writeText(url).then(showCopied, function() { if (legacyCopy(url)) showCopied(); });
+                    } catch (e) { if (legacyCopy(url)) showCopied(); }
+                    return;
+                }
+                if (legacyCopy(url)) showCopied();
+            }
+            btn.addEventListener("click", function() {
+                var titleEl = document.getElementById("product-page-title");
+                var title = ((titleEl && titleEl.textContent) || document.title).trim() + "｜Poponew手作甜點";
+                var url = getShareUrl();
+                var isMobileShareDevice = !!((navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent));
+                var useNative = typeof navigator.share === "function" && location.protocol === "https:" && isMobileShareDevice;
+                if (typeof gtag === "function") {
+                    gtag("event", "product_share_click", { page_title: document.title, page_path: location.pathname, method: useNative ? "native_share" : "copy_link", transport_type: "beacon" });
+                }
+                if (useNative) {
+                    try {
+                        navigator.share({ title: title, url: url }).catch(function(err) {
+                            if (err && err.name === "AbortError") return;
+                            copyUrl();
+                        });
+                    } catch (e) { copyUrl(); }
+                    return;
+                }
+                copyUrl();
+            });
         })();
     </script>
     <script src="js/line-modal.js"></script>
