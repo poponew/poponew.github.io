@@ -1089,7 +1089,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var sub = productSubtotal || 0;
             var msg;
             if (typeof isPickup === 'function' && isPickup()) msg = '✨ 我們還有很多美味精緻的點心唷，高雄自取免運再享 9 折，順手多帶一份吧！';
-            else if (sub >= freeAt) msg = '✨ 我們還有很多美味精緻的點心唷，多帶一份一起寄，下次不用再湊免運！';
+            else if (sub >= freeAt) msg = '✨ 我們還有很多美味精緻的點心唷，多帶一份一起寄，下次不用再湊免運唷！';
             else msg = '✨ 還差 NT$ ' + (freeAt - sub) + ' 就全家免運！順手多帶一份美味點心吧～';
             if (textEl.textContent !== msg) textEl.textContent = msg;
             box.hidden = false;
