@@ -496,7 +496,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
 
         // 購物車清理：商品編號已不存在、或名稱和目前不同（編號被重新使用）的品項一律移除
         var GIFT_KEY = 'poponew_gifts';
-        var CART_VER = '2';
+        var CART_VER = '3';
         var RETIRED_CART_IDS = ['100', '101', '102', '103'];
         var cartNotice = '';
         function sanitizeCart() {
@@ -504,13 +504,32 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var names = {};
             try { names = JSON.parse(localStorage.getItem('poponew_cart_names') || '{}') || {}; } catch (e) { names = {}; }
             var stamped = false;
+            var fresh = {};
+            try { fresh = JSON.parse(localStorage.getItem('poponew_cart_fresh') || '{}') || {}; } catch (e) { fresh = {}; }
+            if (!fresh || typeof fresh !== 'object' || Array.isArray(fresh)) fresh = {};
             try { stamped = localStorage.getItem('poponew_cart_ver') === CART_VER; } catch (e) {}
             Object.keys(cart).forEach(function (id) {
                 var p = productsLookup[id];
                 var stale = !p
                     || (!stamped && RETIRED_CART_IDS.indexOf(String(id)) !== -1)
                     || (names[id] != null && String(names[id]) !== String(p.name));
-                if (stale) { delete cart[id]; removed = true; changed = true; return; }
+                // 舊版「買5送1」（編號 99）一次性清理：新版商品頁主動加購時會在 poponew_cart_fresh 記下目前名稱；沒有這筆紀錄就視為舊資料
+                // （poponew_cart_names 會被 js/cart-sync.js 在離開頁面時用目前名稱整份覆寫，poponew_cart_ver 也會被它改回 '2'，所以兩者都不能用來判斷）
+                if (!stale && String(id) === '99' && String(fresh['99'] == null ? '' : fresh['99']) !== String(p.name)) stale = true;
+                if (stale) {
+                    delete cart[id]; removed = true; changed = true;
+                    if (String(id) === '99') {
+                        try {
+                            var gifts = JSON.parse(localStorage.getItem(GIFT_KEY) || '{}');
+                            if (gifts && typeof gifts === 'object' && !Array.isArray(gifts)) {
+                                var giftChanged = false;
+                                ['99', 'promo1'].forEach(function (k) { if (Object.prototype.hasOwnProperty.call(gifts, k)) { delete gifts[k]; giftChanged = true; } });
+                                if (giftChanged) localStorage.setItem(GIFT_KEY, JSON.stringify(gifts));
+                            }
+                        } catch (e) {}
+                    }
+                    return;
+                }
                 if (p.b5g1 && promoLimitOne(id) && cart[id] > 1) { cart[id] = 1; changed = true; }
             });
             var nextNames = {};
@@ -518,6 +537,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             try {
                 localStorage.setItem('poponew_cart_names', JSON.stringify(nextNames));
                 localStorage.setItem('poponew_cart_ver', CART_VER);
+                if (cart['99'] > 0 && productsLookup['99']) { fresh['99'] = productsLookup['99'].name; } else { delete fresh['99']; }
+                localStorage.setItem('poponew_cart_fresh', JSON.stringify(fresh));
                 if (changed) localStorage.setItem('poponew_cart', JSON.stringify(cart));
             } catch (e) {}
             if (removed) cartNotice = '部分商品已更新，已從購物車移除';
@@ -775,9 +796,9 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         function minOrderFor(cfg) {
             return isPickup() ? 0 : cfg.minOrder;
         }
-        function taipeiTomorrowStr() {
-            // 台灣時間 (UTC+8) 的「明天」，格式 YYYY-MM-DD
-            return new Date(Date.now() + 8 * 3600 * 1000 + 24 * 3600 * 1000).toISOString().slice(0, 10);
+        function taipeiTodayStr() {
+            // 台灣時間 (UTC+8) 的「今天」，格式 YYYY-MM-DD（當日也可以預約面交）
+            return new Date(Date.now() + 8 * 3600 * 1000).toISOString().slice(0, 10);
         }
         function pickupField(id) {
             var el = document.getElementById(id);
@@ -818,7 +839,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             });
             var dateEl = document.getElementById('pickup-date');
             if (dateEl) {
-                var minDate = taipeiTomorrowStr();
+                var minDate = taipeiTodayStr();
                 dateEl.min = minDate;
                 if (dateEl.value && dateEl.value < minDate) dateEl.value = '';
             }
@@ -850,7 +871,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 if (lineEl) lineEl.focus();
                 return false;
             }
-            var minDate = taipeiTomorrowStr();
+            var minDate = taipeiTodayStr();
             var dateVal = pickupField('pickup-date');
             if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
                 cartGa4Blocked('missing_pickup_date', 'pickup-date');
@@ -860,7 +881,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             }
             if (dateVal < minDate) {
                 cartGa4Blocked('pickup_date_too_early', 'pickup-date');
-                alert('❌ 預約面交日期最早為隔天（' + minDate + '），急單請於官方 LINE 詢問');
+                alert('❌ 預約面交日期最早為今天（' + minDate + '），急單請於官方 LINE 詢問');
                 if (dateEl) dateEl.focus();
                 return false;
             }

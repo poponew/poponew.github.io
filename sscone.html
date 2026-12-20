@@ -221,6 +221,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             if (input) input.value = currentQty;
             if (currentQty === 0) { delete cart[id]; } else { cart[id] = currentQty; }
             localStorage.setItem("poponew_cart", JSON.stringify(cart));
+            if (currentQty > 0) { try { var cartNames = JSON.parse(localStorage.getItem("poponew_cart_names") || "{}"); if (!cartNames || typeof cartNames !== "object" || Array.isArray(cartNames)) cartNames = {}; var cartNm = ga4ItemName(id); if (cartNm) { cartNames[id] = cartNm; localStorage.setItem("poponew_cart_names", JSON.stringify(cartNames)); } if (cartNm && String(id) === "99") { var cartFresh = JSON.parse(localStorage.getItem("poponew_cart_fresh") || "{}"); if (!cartFresh || typeof cartFresh !== "object" || Array.isArray(cartFresh)) cartFresh = {}; cartFresh["99"] = cartNm; localStorage.setItem("poponew_cart_fresh", JSON.stringify(cartFresh)); } } catch (e) {} }
             calculatePageTotal();
             updateCartCount();
             if (window.syncFlavorLightboxQty) window.syncFlavorLightboxQty();
