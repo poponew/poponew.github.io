@@ -49,6 +49,15 @@
         .store-frozen-hint { white-space: nowrap; max-width: none; font-size: min(12px, 2.7vw); padding-left: 5px; padding-right: 5px; }
         .store-frozen-hint[hidden] { display: none; }
 .shipping-brand-card.is-selected { border-color: #f6d38b; background: #fffbeb; }
+/* 購物車隨機推薦點心（明細下方、收件表單上方） */
+#cart-recommend[hidden] { display: none !important; }
+#cart-recommend { margin: -0.5rem 0 1.25rem; padding: 0.6rem 0.75rem 0.7rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 0.75rem; }
+#cart-recommend .cart-recommend-text { margin: 0 0 0.5rem; font-size: 13px; line-height: 1.5; font-weight: 600; color: #92400e; }
+#cart-recommend-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+#cart-recommend-grid a { display: block; aspect-ratio: 29 / 21; border-radius: 0.75rem; overflow: hidden; border: 1px solid #f5e6c8; background: #f5f5f4; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: transform .15s, box-shadow .15s; -webkit-tap-highlight-color: transparent; }
+#cart-recommend-grid a:hover { transform: scale(1.04); box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+#cart-recommend-grid a:active { transform: scale(0.96); }
+#cart-recommend-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
 </style>
 <!-- Meta Pixel Code -->
 <script>
@@ -124,6 +133,12 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             </div>
             <p id="free-shipping-tip" class="text-xs text-amber-600 text-right font-medium pt-1"></p><p id="bulk-order-tip" class="hidden text-xs text-red-600 font-bold pt-1"></p>
             <p id="b5g1-promo-hint" class="text-xs text-right font-medium pt-1" style="display:none;color:#92400e"></p>
+        </div>
+
+        <!-- 隨機推薦點心：商品資料來自 js/shop-settings.js 的 window.shopCatalog（由 build.js／後台自動產生） -->
+        <div id="cart-recommend" class="font-zoom" hidden aria-live="polite">
+            <p id="cart-recommend-text" class="cart-recommend-text"></p>
+            <div id="cart-recommend-grid"></div>
         </div>
 
         <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-4">
@@ -1007,6 +1022,80 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             window._restoringProfile = false;
         }
 
+        // ===== 購物車隨機推薦點心（4 張縮圖）=====
+        var cartRecommendKey = null;
+        var cartRecommendPicks = [];
+        function cartRecommendFamilyFreeAt() {
+            var freeAt = 0;
+            try {
+                var tiers = (typeof window.shopShippingTiers === 'function') ? window.shopShippingTiers('familymart') : [];
+                (tiers || []).forEach(function (t) { var m = parseInt(t && t.min, 10); if (t && parseInt(t.fee, 10) === 0 && m > 0 && (!freeAt || m < freeAt)) freeAt = m; });
+            } catch (e) {}
+            if (!freeAt) freeAt = parseInt((window.shopSettings || {}).freeShipping, 10) || 588;
+            return freeAt;
+        }
+        function cartRecommendPool() {
+            var list = Array.isArray(window.shopCatalog) ? window.shopCatalog : [];
+            var inCartUrls = {}, giftUrls = {}, hasMiniBundle = false;
+            Object.keys(cart).forEach(function (id) {
+                if (!(cart[id] > 0)) return;
+                var p = productsLookup[id];
+                if (String(id) === '99' || (p && p.url === 'minimix.html') || (p && p.b5g1)) hasMiniBundle = true;
+                if (p && p.url) inCartUrls[p.url] = true;
+                if (p && p.b5g1 && typeof validGiftFor === 'function') { var g = validGiftFor(id); var gp = g && productsLookup[g.id]; if (gp && gp.url) giftUrls[gp.url] = true; }
+            });
+            list.forEach(function (c) { if (c && (c.ids || []).some(function (id) { return cart[String(id)] > 0; })) inCartUrls[c.url] = true; });
+            function ok(c, skipGift) {
+                if (!c || !c.url || !c.img || !/^[A-Za-z0-9._-]+\.html$/.test(c.url)) return false;
+                if (inCartUrls[c.url]) return false;
+                if (skipGift && giftUrls[c.url]) return false;
+                if (hasMiniBundle && (c.url === 'minimix.html' || (c.tags || []).indexOf('迷你一口系列') !== -1 || (c.ids || []).indexOf('99') !== -1)) return false;
+                return true;
+            }
+            var pool = list.filter(function (c) { return ok(c, true); });
+            if (pool.length < 4) pool = list.filter(function (c) { return ok(c, false); });
+            return pool;
+        }
+        function updateCartRecommend() {
+            var box = document.getElementById('cart-recommend');
+            if (!box) return;
+            var grid = document.getElementById('cart-recommend-grid');
+            var textEl = document.getElementById('cart-recommend-text');
+            var hasItems = Object.keys(cart).some(function (id) { return cart[id] > 0 && productsLookup[id]; });
+            var pool = hasItems ? cartRecommendPool() : [];
+            if (!hasItems || !pool.length) { box.hidden = true; box.style.display = 'none'; cartRecommendKey = null; cartRecommendPicks = []; grid.innerHTML = ''; return; }
+            var key = pool.map(function (c) { return c.url; }).sort().join('|');
+            if (key !== cartRecommendKey) {
+                var arr = pool.slice();
+                for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+                cartRecommendPicks = arr.slice(0, 4);
+                cartRecommendKey = key;
+                grid.innerHTML = '';
+                cartRecommendPicks.forEach(function (c) {
+                    var a = document.createElement('a');
+                    a.href = c.url;
+                    a.title = c.name;
+                    a.setAttribute('aria-label', c.name);
+                    var img = document.createElement('img');
+                    img.src = c.img;
+                    img.alt = c.name;
+                    img.loading = 'lazy';
+                    img.decoding = 'async';
+                    a.appendChild(img);
+                    grid.appendChild(a);
+                });
+            }
+            var freeAt = cartRecommendFamilyFreeAt();
+            var sub = productSubtotal || 0;
+            var msg;
+            if (typeof isPickup === 'function' && isPickup()) msg = '✨ 我們還有很多美味精緻的點心唷，高雄自取免運再享 9 折，順手多帶一份吧！';
+            else if (sub >= freeAt) msg = '✨ 我們還有很多美味精緻的點心唷，多帶一份一起寄，下次不用再湊免運！';
+            else msg = '✨ 還差 NT$ ' + (freeAt - sub) + ' 就全家免運！順手多帶一份美味點心吧～';
+            if (textEl.textContent !== msg) textEl.textContent = msg;
+            box.hidden = false;
+            box.style.display = '';
+        }
+
         function renderCart() {
             syncDeliveryOptionsUI();
             syncStoreLookupLink();
@@ -1255,6 +1344,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             }
 document.getElementById('subtotal-price').innerText = productSubtotal;
             document.getElementById('total-price').innerText = orderPayableTotal();
+            updateCartRecommend();
         }
 
         function changeQty(id, change) {
