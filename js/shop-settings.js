@@ -7,7 +7,7 @@ window.shopSettings = {
             "fee": 75
         },
         {
-            "min": 499,
+            "min": 399,
             "fee": 45
         },
         {
@@ -27,7 +27,7 @@ window.shopSettings = {
                     "fee": 75
                 },
                 {
-                    "min": 499,
+                    "min": 399,
                     "fee": 45
                 },
                 {
@@ -114,7 +114,7 @@ window.shopCatalog = [{"name":"迷你一口酥 4+1 免運組","url":"minimix.htm
     }
     function shopDefaultBrandTiers(id) {
         if (id === "seveneleven") return [{ min: 0, fee: 115 }, { min: 499, fee: 85 }, { min: 588, fee: 45 }, { min: 1200, fee: 0 }];
-        return [{ min: 0, fee: 75 }, { min: 499, fee: 45 }, { min: 588, fee: 0 }];
+        return [{ min: 0, fee: 75 }, { min: 399, fee: 45 }, { min: 588, fee: 0 }];
     }
     function shopBrandMeta(id) {
         if (id === "seveneleven") return { id: "seveneleven", name: "7-11", label: "7-11冷凍店取", maxGoods: 2000 };
@@ -128,7 +128,7 @@ window.shopCatalog = [{"name":"迷你一口酥 4+1 免運組","url":"minimix.htm
         if (!isFinite(fee) || fee < 0) fee = 75;
         var free = parseInt(s.freeShipping, 10);
         if (!isFinite(free) || free < 0) free = 588;
-        rows = [{ min: 0, fee: fee }, { min: 499, fee: 45 }, { min: free, fee: 0 }];
+        rows = [{ min: 0, fee: fee }, { min: 399, fee: 45 }, { min: free, fee: 0 }];
         return shopNormalizeTiers(rows);
     }
     function shopSevenEnabled() {

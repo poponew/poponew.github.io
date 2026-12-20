@@ -170,7 +170,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                             <input type="radio" name="shipping_brand" value="familymart" checked class="w-4 h-4 text-amber-700" onchange="onShippingBrandChange()">
                             <span class="text-sm font-semibold text-stone-700 inline-flex items-center"><img class="shop-brand-logo" src="images/icons/familymart.svg" alt="全家" aria-label="全家" height="22">冷凍店取</span>
                         </span>
-                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="familymart-fee-hint">未滿 NT$499 為 NT$75，滿 NT$499 為 NT$45，滿 NT$588 免運</span>
+                        <span style="font-size:13px" class="text-stone-500 leading-relaxed pl-6" id="familymart-fee-hint">未滿 NT$399 為 NT$75，滿 NT$399 為 NT$45，滿 NT$588 免運</span>
                     </label>
                     <label id="card-seveneleven" class="shipping-brand-card flex flex-col gap-1 p-3 cursor-pointer transition">
                         <span class="flex items-center gap-2">
@@ -311,7 +311,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
 
             <div>
                 <label class="block text-sm font-medium text-stone-600 mb-1">備註欄位</label>
-                <textarea id="note" rows="2" class="w-full p-3 border border-stone-300 rounded-xl focus:outline-none text-base" placeholder="有什麼想告訴我們的嗎？（本店免用統一發票，若需要收據請於此處備註唷！）"></textarea>
+                <textarea id="note" rows="2" class="w-full p-3 border border-stone-300 rounded-xl focus:outline-none text-base" placeholder="有什麼想告訴我們的嗎？（本店免用統一發票）"></textarea>
             </div>
 
             
@@ -463,7 +463,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             if (row && Array.isArray(row.tiers) && row.tiers.length) return row.tiers;
             if (id !== 'seveneleven' && Array.isArray(s.shippingTiers) && s.shippingTiers.length) return s.shippingTiers;
             if (id === 'seveneleven') return [{ min: 0, fee: 115 }, { min: 499, fee: 85 }, { min: 588, fee: 45 }, { min: 1200, fee: 0 }];
-            return [{ min: 0, fee: 75 }, { min: 499, fee: 45 }, { min: 588, fee: 0 }];
+            return [{ min: 0, fee: 75 }, { min: 399, fee: 45 }, { min: 588, fee: 0 }];
         }
         function shopCfgQuote(subtotal, brandId) {
             var id = brandId || shopSelectedBrandId();
