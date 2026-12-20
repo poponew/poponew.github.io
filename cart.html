@@ -1071,11 +1071,24 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 cartRecommendPicks = arr.slice(0, 4);
                 cartRecommendKey = key;
                 grid.innerHTML = '';
-                cartRecommendPicks.forEach(function (c) {
+                cartRecommendPicks.forEach(function (c, idx) {
                     var a = document.createElement('a');
                     a.href = c.url;
                     a.title = c.name;
                     a.setAttribute('aria-label', c.name);
+                    a.addEventListener('click', function () {
+                        try {
+                            if (typeof gtag === 'function') {
+                                gtag('event', 'cart_recommend_click', {
+                                    item_name: c.name,
+                                    item_page: c.url,
+                                    position: idx + 1,
+                                    cart_subtotal: productSubtotal || 0,
+                                    transport_type: 'beacon'
+                                });
+                            }
+                        } catch (e) {}
+                    });
                     var img = document.createElement('img');
                     img.src = c.img;
                     img.alt = c.name;
