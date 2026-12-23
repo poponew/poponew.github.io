@@ -51,7 +51,7 @@
 .shipping-brand-card.is-selected { border-color: #f6d38b; background: #fffbeb; }
 /* 購物車隨機推薦點心（明細下方、收件表單上方） */
 #cart-recommend[hidden] { display: none !important; }
-#cart-recommend { margin: -0.5rem 0 1.25rem; padding: 0.6rem 0.75rem 0.7rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 0.75rem; }
+#cart-recommend { margin: 1.25rem 0 0; padding: 0.6rem 0.75rem 0.7rem; background: #fffbeb; border: 1px solid #fde68a; border-radius: 0.75rem; }
 #cart-recommend .cart-recommend-text { margin: 0 0 0.5rem; font-size: 13px; line-height: 1.5; font-weight: 600; color: #92400e; }
 #cart-recommend-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
 #cart-recommend-grid a { display: block; aspect-ratio: 29 / 21; border-radius: 0.75rem; overflow: hidden; border: 1px solid #f5e6c8; background: #f5f5f4; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: transform .15s, box-shadow .15s; -webkit-tap-highlight-color: transparent; }
@@ -135,12 +135,6 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             <p id="b5g1-promo-hint" class="text-xs text-right font-medium pt-1" style="display:none;color:#92400e"></p>
         </div>
 
-        <!-- 隨機推薦點心：商品資料來自 js/shop-settings.js 的 window.shopCatalog（由 build.js／後台自動產生） -->
-        <div id="cart-recommend" class="font-zoom" hidden aria-live="polite">
-            <p id="cart-recommend-text" class="cart-recommend-text"></p>
-            <div id="cart-recommend-grid"></div>
-        </div>
-
         <form id="orderForm" onsubmit="submitOrder(event)" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
@@ -150,13 +144,13 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 </div>
                 <div>
                     <label class="block text-sm font-medium text-stone-600 mb-1">手機號碼 <span class="text-red-500">*</span></label>
-                    <input type="tel" id="phone" required pattern="^09\d{8}$" placeholder="例如: 0912345678" class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base">
+                    <input type="tel" id="phone" required autocomplete="tel" inputmode="tel" pattern="^09\d{8}$" placeholder="例如: 0912345678" class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base">
                 </div>
             </div>
 
             <div>
                 <label class="block text-sm font-medium text-stone-600 mb-1" for="email">Email <span class="text-red-500">*</span></label>
-                <input type="email" id="email" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base">
+                <input type="email" id="email" required autocomplete="email" inputmode="email" class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base">
             </div>
 
             <div class="space-y-3">
@@ -200,7 +194,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 <div class="grid grid-cols-1 gap-4">
                     <div>
                         <label class="block text-sm font-medium text-stone-600 mb-1">門市名稱 <span class="text-red-500">*</span></label>
-                        <input type="text" id="store-name" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="請填寫門市店名" autocomplete="off">
+                        <input type="text" id="store-name" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="填常用的全家店名即可（例：復崙店）" autocomplete="off">
                         <div class="store-frozen-wrap" id="store-frozen-wrap">
                             <a id="store-frozen-link" style="font-size:13px" class="store-lookup-link font-medium text-amber-700 hover:text-amber-800 hover:underline underline-offset-2" href="https://family.map.com.tw/famiport/storeAddressFreeze.aspx" target="_blank" rel="noopener" aria-label="查詢有冷凍服務的全家門市">❄️ 查詢有冷凍服務的門市</a>
                             <span id="store-frozen-hint" class="store-frozen-hint" hidden>進入 7-11 電子地圖後，請在左側勾選「<strong>冷凍交貨便</strong>」篩選門市。</span>
@@ -313,10 +307,18 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
 
             <p class="text-xs text-stone-500 leading-relaxed">送出前請先閱讀<a href="keep.html#terms" class="font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-2">訂購與退換貨條款</a>。</p>
             <p id="orders-paused-tip" hidden class="text-sm leading-relaxed mt-4 mb-0 px-3 py-2 rounded-xl" style="background:#fef3c7;border:1px solid #fde68a;color:#78350f;"></p>
+            <p id="ship-eta-tip" class="text-sm leading-relaxed text-center mt-4 mb-0 px-3 py-2 rounded-xl" style="background:#fffbeb;border:1px solid #fde68a;color:#92400e;">訂單確認後約 1～2 天出貨(整顆巴斯克需5~7天)，到店簡訊通知</p>
             <button type="submit" id="submit-btn" class="w-full h-12 bg-amber-700 hover:bg-amber-800 text-white font-medium rounded-xl transition shadow-md mt-4 text-base">
                 確認送出訂單
             </button>
         </form>
+
+        <!-- 隨機推薦點心：商品資料來自 js/shop-settings.js 的 window.shopCatalog（由 build.js／後台自動產生） -->
+        <div id="cart-recommend" class="font-zoom" hidden aria-live="polite">
+            <p id="cart-recommend-text" class="cart-recommend-text"></p>
+            <div id="cart-recommend-grid"></div>
+        </div>
+
         </div>
     </div>
 
@@ -957,6 +959,8 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             if (wrap) wrap.hidden = !isStoreBrand();
             var tip = isStoreBrand() ? (STORE_FROZEN_TIP[id] || '') : '';
             if (hint) hint.hidden = !tip;
+            var storeNameInput = document.getElementById('store-name');
+            if (storeNameInput) storeNameInput.placeholder = (id === 'seveneleven') ? '填常用的 7-11 店名即可（例：復崙店）' : '填常用的全家店名即可（例：復崙店）';
         }
         function onShippingBrandChange() {
             try {
