@@ -41,9 +41,8 @@
 .shipping-brand-card { border: 1px solid #e7e5e4; background: #fafaf9; border-radius: 0.75rem; }
         .store-lookup-link .shop-brand-logo { height: 16px; width: auto; margin: 0 0.3em 0 0; vertical-align: -0.2em; }
         .store-frozen-wrap { margin-top: 10px; max-width: 100%; line-height: 1.7; }
-        #store-frozen-link { display: inline-flex; align-items: center; gap: 0.25rem; width: auto; max-width: 100%; margin-top: 2px; padding: 0.45rem 0.95rem; min-height: 2.5rem; border-radius: 9999px; border: 1px solid #fcd34d; background: #fffbeb; color: #92400e; font-size: 14px !important; font-weight: 600; line-height: 1.4; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,0.05); transition: background-color .15s, border-color .15s; -webkit-tap-highlight-color: transparent; }
-        #store-frozen-link:hover, #store-frozen-link:focus-visible { background: #fef3c7; border-color: #f59e0b; color: #78350f; text-decoration: none; }
-        #store-frozen-link:active { background: #fde68a; }
+        #store-frozen-link { color: #b45309; font-size: 13px; font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+        #store-frozen-link:hover, #store-frozen-link:focus-visible { color: #78350f; }
         #store-frozen-link[hidden] { display: none; }
         .store-frozen-hint { display: block; width: fit-content; max-width: 100%; margin: 6px 0 0; background: #fff3b0; padding: 1px 6px; border-radius: 4px; font-size: 12px; line-height: 1.6; color: #57534e; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
         .store-frozen-hint { white-space: nowrap; max-width: none; font-size: min(12px, 2.7vw); padding-left: 5px; padding-right: 5px; }
@@ -193,12 +192,11 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 <div id="store-fields">
                 <div class="grid grid-cols-1 gap-4">
                     <div>
-                        <label class="block text-sm font-medium text-stone-600 mb-1">門市名稱 <span class="text-red-500">*</span></label>
-                        <input type="text" id="store-name" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="填常用的全家店名即可（例：復崙店）" autocomplete="off">
-                        <div class="store-frozen-wrap" id="store-frozen-wrap">
-                            <a id="store-frozen-link" style="font-size:13px" class="store-lookup-link font-medium text-amber-700 hover:text-amber-800 hover:underline underline-offset-2" href="https://family.map.com.tw/famiport/storeAddressFreeze.aspx" target="_blank" rel="noopener" aria-label="查詢有冷凍服務的全家門市">❄️ 查詢有冷凍服務的門市</a>
-                            <span id="store-frozen-hint" class="store-frozen-hint" hidden>進入 7-11 電子地圖後，請在左側勾選「<strong>冷凍交貨便</strong>」篩選門市。</span>
+                        <div class="flex items-center gap-3 mb-1">
+                            <label for="store-name" class="block text-sm font-medium text-stone-600">門市名稱 <span class="text-red-500">*</span></label>
+                            <a id="store-frozen-link" href="https://family.map.com.tw/famiport/storeAddressFreeze.aspx" target="_blank" rel="noopener" aria-label="查詢有冷凍服務的全家門市" class="text-xs font-medium text-amber-700 hover:text-amber-800 underline underline-offset-2">查詢門市</a>
                         </div>
+                        <input type="text" id="store-name" required class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="請選擇您附近的全家門市" autocomplete="off">
                     </div>
                 </div>
                 <p class="text-xs text-stone-500 leading-relaxed" style="margin:8px 0 0">若門市無冷凍取件服務，我們會主動聯繫您更換鄰近門市。</p>
@@ -209,7 +207,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                         <input type="text" id="home-address" class="w-full h-11 px-4 border border-stone-300 rounded-xl focus:ring-2 focus:ring-amber-500 focus:outline-none text-base" placeholder="縣市＋鄉鎮區＋路街＋門牌號碼" autocomplete="street-address">
                         <p class="text-xs text-stone-500 leading-relaxed" style="margin:6px 0 0">收件人與電話為上方填寫的姓名、手機號碼。僅配送台灣本島（不含離島）。</p>
                     </div>
-                    <div style="margin-top:10px;background:#fef3c7;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.75">預計完成匯款後 3～5 個工作天內出貨（整顆巴斯克約 5～7 個工作天），黑貓本島約隔日送達。</div>
+                    <div style="margin-top:10px;background:#fef3c7;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.75">預計完成匯款後約 1～2 天出貨（整顆巴斯克需 5～7 天），黑貓本島約隔日送達。</div>
                 </div>
                 <div id="pickup-fields" style="display:none">
                     <div style="display:flex;flex-direction:column;gap:14px">
@@ -269,17 +267,17 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 <p id="cod-limit-hint" class="text-xs text-amber-700" style="margin:0.5rem 0 0.5rem;">訂單滿 NT$ 2,000 僅提供銀行轉帳匯款唷！</p>
                 <p id="pickup-pay-note" class="text-xs text-amber-700" style="display:none;margin:0.5rem 0 0.5rem;">高雄面交自取可選「銀行轉帳」或「面交付現金」。</p>
                 <div class="flex gap-6 text-sm" style="margin:0 0 0.4rem;">
+                    <label id="cod-option" class="flex items-center gap-2 cursor-pointer select-none">
+                        <input type="radio" name="payment_method" value="貨到付款" checked onchange="togglePaymentInfo(this.value); saveCustomerProfile();" class="w-4 h-4 text-amber-700">
+                        <span>取貨付款</span>
+                    </label>
                     <label class="flex items-center gap-2 cursor-pointer select-none">
-                        <input type="radio" name="payment_method" value="轉帳匯款" checked onchange="togglePaymentInfo(this.value); saveCustomerProfile();" class="w-4 h-4 text-amber-700">
+                        <input type="radio" name="payment_method" value="轉帳匯款" onchange="togglePaymentInfo(this.value); saveCustomerProfile();" class="w-4 h-4 text-amber-700">
                         <span>銀行轉帳匯款</span>
                     </label>
                     <label id="pickup-cash-option" class="flex items-center gap-2 cursor-pointer select-none" style="display:none">
                         <input type="radio" name="payment_method" value="面交付現金" onchange="togglePaymentInfo(this.value); saveCustomerProfile();" class="w-4 h-4 text-amber-700">
                         <span>面交付現金</span>
-                    </label>
-                    <label id="cod-option" class="flex items-center gap-2 cursor-pointer select-none">
-                        <input type="radio" name="payment_method" value="貨到付款" onchange="togglePaymentInfo(this.value); saveCustomerProfile();" class="w-4 h-4 text-amber-700">
-                        <span>取貨付款</span>
                     </label>
                 </div>
                 <div id="store-pickup-note" style="display:none;margin:0.2rem 0 0.6rem;background:#fef3c7;border:1px solid #fde68a;color:#78350f;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.7"></div>
@@ -766,7 +764,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
         }
         function shippingNoticeBlock(isCod, isPickupCash) {
             var box = '<div style="margin:0;padding:8px 10px;background-color:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;line-height:1.55;color:#78350f;">';
-            if (isHomeDelivery()) return box + '<b>🚚 冷凍宅配（黑貓）</b><br>預計完成匯款後 3～5 個工作天內出貨（整顆巴斯克約 5～7 個工作天），黑貓本島約隔日送達。僅配送台灣本島。<br>遇連假期間配送時間無法保證，可能需約 2～3 天送達；如需指定到貨日，請在備註填寫。</div>';
+            if (isHomeDelivery()) return box + '<b>🚚 冷凍宅配（黑貓）</b><br>預計完成匯款後約 1～2 天出貨（整顆巴斯克需 5～7 天），黑貓本島約隔日送達。僅配送台灣本島。<br>遇連假期間配送時間無法保證，可能需約 2～3 天送達；如需指定到貨日，請在備註填寫。</div>';
             if (isPickup() && isPickupCash) return box + '<b>💵 面交付現金</b><br>不需匯款。請於預約的面交日期與時段（' + (pickupField('pickup-date') + ' ' + pickupField('pickup-time')).trim() + '），備妥現金 NT$ ' + orderPayableTotal() + ' 到面交地點當面付款。請務必加入官方 LINE（@534euhut），方便連絡面交事宜。</div>';
             if (isStoreBrand()) return box + '<b>📦 取貨提醒</b><br>' + storePickupNoteText(isCod) + '</div>';
             return '';
@@ -960,7 +958,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             var tip = isStoreBrand() ? (STORE_FROZEN_TIP[id] || '') : '';
             if (hint) hint.hidden = !tip;
             var storeNameInput = document.getElementById('store-name');
-            if (storeNameInput) storeNameInput.placeholder = (id === 'seveneleven') ? '填常用的 7-11 店名即可（例：復崙店）' : '填常用的全家店名即可（例：復崙店）';
+            if (storeNameInput) storeNameInput.placeholder = (id === 'seveneleven') ? '請選擇您附近的 7-11 門市' : '請選擇您附近的全家門市';
         }
         function onShippingBrandChange() {
             try {
