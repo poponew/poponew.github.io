@@ -207,10 +207,7 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                         </div>
                     </div>
                 </div>
-                <label class="flex items-start gap-2 cursor-pointer select-none text-sm text-stone-700" style="margin-top:10px">
-                    <input type="checkbox" id="store-frozen-confirm" class="w-4 h-4 text-amber-700" style="margin-top:3px;flex:0 0 auto">
-                    <span>我已確認此門市有提供冷凍店到店取件 <span class="text-red-500">*</span></span>
-                </label>
+                <p class="text-xs text-stone-500 leading-relaxed" style="margin:8px 0 0">若門市無冷凍取件服務，我們會主動聯繫您更換鄰近門市。</p>
                 </div>
                 <div id="home-fields" style="display:none">
                     <div>
@@ -312,12 +309,6 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
             <div>
                 <label class="block text-sm font-medium text-stone-600 mb-1">備註欄位</label>
                 <textarea id="note" rows="2" class="w-full p-3 border border-stone-300 rounded-xl focus:outline-none text-base" placeholder="有什麼想告訴我們的嗎？（本店免用統一發票）"></textarea>
-            </div>
-
-            
-            <div class="flex items-center gap-2 bg-stone-50 p-3 rounded-xl border">
-                <input type="checkbox" id="not-robot" required class="w-4 h-4">
-                <label for="not-robot" class="text-sm">我不是機器人</label>
             </div>
 
             <p class="text-xs text-stone-500 leading-relaxed">送出前請先閱讀<a href="keep.html#terms" class="font-semibold text-amber-700 hover:text-amber-800 underline underline-offset-2">訂購與退換貨條款</a>。</p>
@@ -972,8 +963,6 @@ src="https://www.facebook.com/tr?id=1111093081976670&ev=PageView&noscript=1"
                 var gaBrand = shopSelectedBrand();
                 cartGa4('cart_shipping_select', { shipping_brand: shopSelectedBrandId(), shipping_label: gaBrand && gaBrand.label ? gaBrand.label : '' });
             } catch (e) {}
-            var frozenConfirm = document.getElementById('store-frozen-confirm');
-            if (frozenConfirm) frozenConfirm.checked = false;
             syncShippingBrandCards();
             syncStoreLookupLink();
             saveCustomerProfile();
@@ -1541,15 +1530,6 @@ function submitOrder(event) {
                 if (storeNameEl) storeNameEl.focus();
                 return;
             }
-            if (isStoreBrand()) {
-                var frozenConfirmEl = document.getElementById('store-frozen-confirm');
-                if (!frozenConfirmEl || !frozenConfirmEl.checked) {
-                    cartGa4Blocked('missing_frozen_confirm', 'store-frozen-confirm');
-                    alert('❌ 請先查詢並確認門市有提供冷凍店到店取件，再勾選「我已確認此門市有提供冷凍店到店取件」');
-                    if (frozenConfirmEl) frozenConfirmEl.focus();
-                    return;
-                }
-            }
             if (isPickup() && !validatePickup()) return;
             if (isHomeDelivery() && !validateHomeDelivery()) return;
             var overMax = brandOverGoodsLimit();
@@ -1559,7 +1539,6 @@ function submitOrder(event) {
                 return;
             }
 
-            if(!document.getElementById('not-robot').checked){cartGa4Blocked('missing_captcha', 'not-robot');alert('請勾選我不是機器人');return;}
             const cfg = shopCfg();
             if (productSubtotal < minOrderFor(cfg)) {
                 cartGa4Blocked('below_min_order');
@@ -1858,8 +1837,7 @@ function submitOrder(event) {
                 var el = e.target;
                 var field = el ? (el.id || el.name || '') : '';
                 var reason = 'html5_required';
-                if (el && el.id === 'not-robot') reason = 'missing_captcha';
-                else if (el && el.validity && (el.validity.patternMismatch || el.validity.typeMismatch)) reason = el.id === 'phone' ? 'invalid_phone' : (el.id === 'email' ? 'invalid_email' : 'invalid_format');
+                if (el && el.validity && (el.validity.patternMismatch || el.validity.typeMismatch)) reason = el.id === 'phone' ? 'invalid_phone' : (el.id === 'email' ? 'invalid_email' : 'invalid_format');
                 cartGa4Blocked(reason, field);
             }, true);
             // 送出鈕被停用時（空車、暫停接單、未達最低消費、未選贈品、超過金額上限），點擊不會送出表單，改用座標判斷
