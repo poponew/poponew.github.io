@@ -1444,10 +1444,40 @@ document.getElementById('subtotal-price').innerText = productSubtotal;
         function cartGa4(name, params) {
             try { if (typeof gtag === 'function') gtag('event', name, params || {}); } catch (e) {}
         }
-        function cartGa4Blocked(reason, field) {
+        function cartGa4Blocked(reason, field, nativeInvalid) {
             var p = { reason: reason };
             if (field) p.field = field;
             cartGa4('cart_submit_blocked', p);
+            // 自訂驗證失敗另外記 cart_field_invalid（原生 HTML5 驗證由 invalid 監聽處理，避免重複）
+            if (!nativeInvalid) cartGa4FieldInvalid(field || '', reason || 'customError');
+        }
+        // 只取配送方式與付款方式代碼，不取任何客人填寫的內容
+        function cartGa4CheckoutContext() {
+            var ctx = { shipping_brand: '', payment_method: '' };
+            try { ctx.shipping_brand = shopSelectedBrandId(); } catch (e) {}
+            try {
+                var pm = selectedPaymentMethod();
+                if (typeof isHomeDelivery === 'function' && isHomeDelivery()) pm = '轉帳匯款';
+                else if (typeof isPickup === 'function' && isPickup()) { if (pm !== '面交付現金') pm = '轉帳匯款'; }
+                else if (pm === '面交付現金') pm = '轉帳匯款';
+                ctx.payment_method = pm === '貨到付款' ? '取貨付款' : pm;
+            } catch (e) {}
+            return ctx;
+        }
+        function cartGa4FieldInvalid(fieldId, errorType) {
+            try {
+                var ctx = cartGa4CheckoutContext();
+                cartGa4('cart_field_invalid', { field_id: String(fieldId || ''), error_type: String(errorType || ''), shipping_brand: ctx.shipping_brand, payment_method: ctx.payment_method });
+            } catch (e) {}
+        }
+        function cartGa4SubmitError(reason) {
+            var p = { reason: reason };
+            try {
+                var ctx = cartGa4CheckoutContext();
+                p.shipping_brand = ctx.shipping_brand;
+                p.payment_method = ctx.payment_method;
+            } catch (e) {}
+            cartGa4('cart_submit_error', p);
         }
         function pendingOrderSignature(parts) {
             try { return JSON.stringify(parts) + '|' + JSON.stringify(cart); } catch (e) { return String(Date.now()); }
@@ -1719,7 +1749,7 @@ function submitOrder(event) {
                 finished = true;
                 if (controller) controller.abort();
                 console.error("同步失敗: timeout");
-                cartGa4('cart_submit_error', { reason: 'timeout' });
+                cartGa4SubmitError('timeout');
                 showOrderSubmitError();
             }, 30000);
             var fetchOpts = {
@@ -1742,7 +1772,7 @@ function submitOrder(event) {
                     showOrderSuccess(params.order_id);
                 } else {
                     console.error("同步失敗，後端回應:", respText);
-                    cartGa4('cart_submit_error', { reason: 'backend_rejected' });
+                    cartGa4SubmitError('backend_rejected');
                     showOrderSubmitError();
                 }
             })
@@ -1751,7 +1781,7 @@ function submitOrder(event) {
                 finished = true;
                 clearTimeout(timeoutId);
                 console.error("同步失敗:", error);
-                cartGa4('cart_submit_error', { reason: cartGa4HttpError ? 'http_error' : 'network_error' });
+                cartGa4SubmitError(cartGa4HttpError ? 'http_error' : 'network_error');
                 showOrderSubmitError();
             });
         }
@@ -1790,6 +1820,12 @@ function submitOrder(event) {
             localStorage.removeItem('poponew_cart_names');
             if (window.fbq) fbq("track", "Purchase", { value: purchaseValue, currency: "TWD" });
             if (typeof gtag === "function") gtag("event", "purchase", { transaction_id: String(orderId || ""), value: purchaseValue, shipping: shippingFee, shipping_brand: shopSelectedBrandId(), shipping_tier: shopSelectedBrand().label, currency: "TWD", items: purchaseItems });
+            try {
+                var successItemCount = 0;
+                for (var sci = 0; sci < purchaseItems.length; sci++) successItemCount += parseInt(purchaseItems[sci].quantity, 10) || 0;
+                var successCtx = cartGa4CheckoutContext();
+                cartGa4('cart_submit_success', { shipping_brand: successCtx.shipping_brand, payment_method: successCtx.payment_method, item_count: successItemCount, value: purchaseValue });
+            } catch (e) {}
         }
 
         // 點擊我知道了，關閉彈出視窗並回首頁
@@ -1831,7 +1867,8 @@ function submitOrder(event) {
             var form = document.getElementById('orderForm');
             if (!form) return;
             var invalidReported = false;
-            function beginAttempt() { invalidReported = false; }
+            var invalidFieldsSeen = {};
+            function beginAttempt() { invalidReported = false; invalidFieldsSeen = {}; }
             var submitBtn = document.getElementById('submit-btn');
             document.addEventListener('click', function (e) {
                 var t = e.target;
@@ -1842,13 +1879,35 @@ function submitOrder(event) {
                 if (form.contains(e.target)) beginAttempt();
             }, true);
             form.addEventListener('invalid', function (e) {
-                if (invalidReported) return;
-                invalidReported = true;
                 var el = e.target;
                 var field = el ? (el.id || el.name || '') : '';
+                // 每個欄位每次送出只記一次 cart_field_invalid
+                try {
+                    var seenKey = field || '_';
+                    if (!invalidFieldsSeen[seenKey]) {
+                        invalidFieldsSeen[seenKey] = true;
+                        var errorType = 'invalid';
+                        var v = el && el.validity;
+                        if (v) {
+                            if (v.valueMissing) errorType = 'valueMissing';
+                            else if (v.typeMismatch) errorType = 'typeMismatch';
+                            else if (v.patternMismatch) errorType = 'patternMismatch';
+                            else if (v.badInput) errorType = 'badInput';
+                            else if (v.rangeUnderflow) errorType = 'rangeUnderflow';
+                            else if (v.rangeOverflow) errorType = 'rangeOverflow';
+                            else if (v.stepMismatch) errorType = 'stepMismatch';
+                            else if (v.tooLong) errorType = 'tooLong';
+                            else if (v.tooShort) errorType = 'tooShort';
+                            else if (v.customError) errorType = 'customError';
+                        }
+                        cartGa4FieldInvalid(field, errorType);
+                    }
+                } catch (err) {}
+                if (invalidReported) return;
+                invalidReported = true;
                 var reason = 'html5_required';
                 if (el && el.validity && (el.validity.patternMismatch || el.validity.typeMismatch)) reason = el.id === 'phone' ? 'invalid_phone' : (el.id === 'email' ? 'invalid_email' : 'invalid_format');
-                cartGa4Blocked(reason, field);
+                cartGa4Blocked(reason, field, true);
             }, true);
             // 送出鈕被停用時（空車、暫停接單、未達最低消費、未選贈品、超過金額上限），點擊不會送出表單，改用座標判斷
             document.addEventListener('pointerdown', function (e) {
@@ -1867,6 +1926,20 @@ function submitOrder(event) {
                     if (reason) cartGa4Blocked(reason);
                 } catch (err) {}
             }, true);
+            // GA4：結帳欄位焦點，每個欄位每次載入只記一次（只送欄位 id，不送內容）
+            ['name', 'phone', 'email', 'store-name', 'home-address', 'line-name', 'pickup-date', 'pickup-time', 'note'].forEach(function (id) {
+                var fel = document.getElementById(id);
+                if (!fel) return;
+                var focusSeen = false;
+                fel.addEventListener('focus', function () {
+                    if (focusSeen) return;
+                    focusSeen = true;
+                    try {
+                        var ctx = cartGa4CheckoutContext();
+                        cartGa4('cart_field_focus', { field_id: id, shipping_brand: ctx.shipping_brand, payment_method: ctx.payment_method });
+                    } catch (err) {}
+                });
+            });
             var frozenLink = document.getElementById('store-frozen-link');
             if (frozenLink) frozenLink.addEventListener('click', function () {
                 var brand = '';
